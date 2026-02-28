@@ -10,7 +10,14 @@ import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from '
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
-import { loadChart } from './infra/chart-repo.js';
+import {
+  buildChartOptions,
+  loadChartAssets,
+  pickInitialChartPath,
+  toPublicChartPath,
+  type ChartOption,
+  type ChartRawLoader
+} from './app/chart-catalog.js';
 
 interface LiveContext {
   runtime: GameRuntime;
@@ -24,15 +31,6 @@ interface LiveContext {
   flashLayer: Graphics;
   flashUntilByLane: Map<LaneId, number>;
   feedbackUntilMs: number;
-}
-
-async function loadDefaultChart(): Promise<Chart> {
-  const response = await fetch('/charts/default.json');
-  if (!response.ok) {
-    throw new Error(`Failed to load default chart: ${response.status}`);
-  }
-  const json = await response.text();
-  return loadChart(json);
 }
 
 function readOptionsFromForm(): LiveContext['options'] {
@@ -136,12 +134,12 @@ function updateFeedback(ctx: LiveContext, nowMs: number): void {
   }
 }
 
-async function startGame(): Promise<LiveContext> {
+async function startGame(chart: Chart): Promise<LiveContext> {
   const scene = await createGameScene();
   mountCanvas(scene.app.canvas);
 
   const options = readOptionsFromForm();
-  const runtime = new GameRuntime(await loadDefaultChart(), options);
+  const runtime = new GameRuntime(chart, options);
   const startedAtMs = Date.now();
   runtime.start(startedAtMs);
 
@@ -205,6 +203,8 @@ async function bootstrap(): Promise<void> {
   let live: LiveContext | null = null;
   let keyHandler: ((event: KeyboardEvent) => void) | null = null;
   let tickerHandler: (() => void) | null = null;
+  let selectedChart: Chart | null = null;
+  let chartOptions: ChartOption[] = [];
 
   const startButton = document.getElementById('start');
   if (!(startButton instanceof HTMLButtonElement)) {
@@ -216,10 +216,86 @@ async function bootstrap(): Promise<void> {
     throw new Error('Missing #status');
   }
 
+  const chartSelect = document.getElementById('chartSelect');
+  if (!(chartSelect instanceof HTMLSelectElement)) {
+    throw new Error('Missing #chartSelect');
+  }
+
+  const setLoadError = (message: string): void => {
+    selectedChart = null;
+    startButton.disabled = true;
+    status.textContent = `error: ${message}`;
+  };
+
+  const loadSelectedChart = async (path: string): Promise<void> => {
+    const selected = chartOptions.find((option) => option.path === path);
+    if (!selected) {
+      setLoadError('selected chart was not found');
+      return;
+    }
+    selectedChart = selected.chart;
+    startButton.disabled = false;
+    status.textContent = `ready: ${selected.label}`;
+  };
+
+  try {
+    startButton.disabled = true;
+    status.textContent = 'loading charts...';
+
+    const loaders = import.meta.glob('../charts/**/*.json', {
+      query: '?raw',
+      import: 'default'
+    }) as Record<string, ChartRawLoader>;
+
+    const assets = await loadChartAssets(loaders);
+    const normalizedAssets = assets.map((asset) => ({
+      path: toPublicChartPath(asset.path),
+      json: asset.json
+    }));
+    const catalog = buildChartOptions(normalizedAssets);
+    chartOptions = catalog.options;
+
+    chartSelect.innerHTML = '';
+    for (const option of chartOptions) {
+      const element = document.createElement('option');
+      element.value = option.path;
+      element.textContent = option.label;
+      chartSelect.appendChild(element);
+    }
+
+    if (chartOptions.length === 0) {
+      const detail = catalog.errors.length > 0 ? catalog.errors.join('; ') : 'no valid chart found under /charts';
+      setLoadError(detail);
+      return;
+    }
+
+    const initialPath = pickInitialChartPath(chartOptions.map((option) => option.path));
+    if (!initialPath) {
+      setLoadError('no chart could be selected');
+      return;
+    }
+
+    chartSelect.value = initialPath;
+    await loadSelectedChart(initialPath);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setLoadError(message);
+    return;
+  }
+
+  chartSelect.addEventListener('change', () => {
+    void loadSelectedChart(chartSelect.value);
+  });
+
   startButton.addEventListener('click', async () => {
     blurActiveElement(document);
 
     try {
+      if (!selectedChart) {
+        setLoadError('chart is not loaded');
+        return;
+      }
+
       if (live) {
         if (keyHandler) {
           window.removeEventListener('keydown', keyHandler);
@@ -231,7 +307,7 @@ async function bootstrap(): Promise<void> {
         live = null;
       }
 
-      live = await startGame();
+      live = await startGame(selectedChart);
 
       keyHandler = (event) => {
         if (!live) {

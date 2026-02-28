@@ -10,6 +10,7 @@ import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createEditorScene } from './ui/pixi/editor-scene.js';
 import { getNoteBounds, hitTestNoteId, laneIdFromXForColor, measurePosFromY, type ViewportMetrics } from './ui/pixi/editor-hit-test.js';
 import { LANE_COLUMN_COUNT } from './ui/pixi/lane-layout.js';
+import { EMPHASIZED_LANE_SEPARATOR_COLUMNS } from './ui/pixi/lane-separators.js';
 
 type NoteTemplate = {
   label: string;
@@ -105,6 +106,13 @@ function drawGrid(scene: Awaited<ReturnType<typeof createEditorScene>>, viewport
     g.moveTo(x, 0);
     g.lineTo(x, CANVAS_HEIGHT);
     g.stroke({ width: 1, color: 0x3b4a63, alpha: 0.8 });
+  }
+
+  for (const i of EMPHASIZED_LANE_SEPARATOR_COLUMNS) {
+    const x = Math.floor((CANVAS_WIDTH * i) / LANE_COLUMN_COUNT);
+    g.moveTo(x, 0);
+    g.lineTo(x, CANVAS_HEIGHT);
+    g.stroke({ width: 3, color: 0x6d7f9e, alpha: 0.95 });
   }
 
   const visibleTickCount = Math.ceil(CANVAS_HEIGHT / TICK_HEIGHT) + 1;

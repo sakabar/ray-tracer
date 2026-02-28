@@ -19,6 +19,7 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * `laneId 0..9` は同名キー列へ1:1で描画
 * `laneId 10(space)` は `G/H` の2列幅に重ねて描画
 * `laneId 11(enter)` は右端1列に描画
+* Editor/Playともに `Q | WER | TY | UIO | P` 境界(列インデックス `1,4,6,9`)を通常境界の約3倍太さで描画する
 * ノーツ色は `white=#f5f5f5, red=#ff5858, space=#ffff00(黄色), enter=#66ccff(水色)` を使用
 * レイアウト計算は `lane-layout.ts` に集約する
 

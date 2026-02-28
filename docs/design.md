@@ -97,6 +97,10 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * プレー画面(`index.html`)と編集画面(`editor.html`)を分離
 * 編集画面エントリポイントは `src/editor-main.ts`
 * 描画は PixiJS(`editor-scene.ts`)を使用
+* ノートパレットはcanvas表示幅(最大1280px)に合わせて中央配置する
+* ノートパレットは11列グリッドでレーン幅に一致させる
+  * 通常ノーツ/Enterは1列幅
+  * Spaceは2列幅
 
 ### 11.2 編集操作
 

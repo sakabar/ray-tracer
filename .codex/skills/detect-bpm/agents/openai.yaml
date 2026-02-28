@@ -1,0 +1,4 @@
+interface:
+  display_name: "Detect BPM"
+  short_description: "Estimate BPM from guide markers in video"
+  default_prompt: "Estimate BPM from a video by measuring repeated visual guide markers, then convert marker interval to BPM using bar-count assumptions."

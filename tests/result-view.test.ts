@@ -19,7 +19,7 @@ describe('result-view', () => {
       maxCombo: 0,
       accuracy: 0,
       playSpeed: 100,
-      noteSpeed: 50,
+      preSpawnMs: 800,
       visibleBottomPercent: 100,
       aborted: false,
       playedAt: '2026-02-28T00:00:00.000Z'

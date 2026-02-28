@@ -1,22 +1,56 @@
 import { describe, expect, test } from 'vitest';
 
-import { measurePosToMs } from '../src/usecase/timing.js';
+import { computeScrollPxPerMs, measurePosToMs } from '../src/usecase/timing.js';
+import { barlineYFromElapsed } from '../src/ui/pixi/barline-timeline.js';
 
 describe('measurePosToMs', () => {
-  test('maps one measure to 1000ms when bpm60 noteSpeed100 playSpeed100', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100, 100)).toBe(1000);
+  test('maps one measure to 1000ms when bpm60 playSpeed100', () => {
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(1000);
   });
 
-  test('slows to 2000ms per measure when noteSpeed50', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100, 50)).toBe(2000);
+  test('is unaffected by preSpawnMs semantics and depends on bpm and playSpeed only', () => {
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(1000);
   });
 
   test('speeds to 500ms per measure when playSpeed200', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 200, 100)).toBe(500);
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 200)).toBe(500);
   });
 
   test('uses 1/16 measure resolution for ticks', () => {
-    expect(measurePosToMs({ measure: 0, tick: 8 }, 60, 100, 100)).toBe(500);
-    expect(measurePosToMs({ measure: 0, tick: 1 }, 60, 100, 100)).toBeCloseTo(62.5, 5);
+    expect(measurePosToMs({ measure: 0, tick: 8 }, 60, 100)).toBe(500);
+    expect(measurePosToMs({ measure: 0, tick: 1 }, 60, 100)).toBeCloseTo(62.5, 5);
+  });
+});
+
+describe('computeScrollPxPerMs', () => {
+  test('spawns at preSpawnMs when visibleBottom is 100%', () => {
+    const judgeY = 600;
+    const scroll = computeScrollPxPerMs(judgeY, 800, 100);
+    expect(judgeY / scroll).toBeCloseTo(800, 8);
+  });
+
+  test('uses preSpawnMs multiplied by visibleBottom ratio', () => {
+    const judgeY = 600;
+    const scroll = computeScrollPxPerMs(judgeY, 800, 75);
+    expect(judgeY / scroll).toBeCloseTo(600, 8);
+  });
+
+  test('does not clamp small visibleBottom values', () => {
+    const judgeY = 600;
+    const scroll = computeScrollPxPerMs(judgeY, 800, 1);
+    expect(judgeY / scroll).toBeCloseTo(8, 8);
+  });
+
+  test('keeps preSpawn visibility window fixed even when playSpeed changes chart timing', () => {
+    const judgeY = 600;
+    const scroll = computeScrollPxPerMs(judgeY, 800, 100);
+    const slowScheduled = measurePosToMs({ measure: 1, tick: 0 }, 60, 100);
+    const fastScheduled = measurePosToMs({ measure: 1, tick: 0 }, 60, 200);
+
+    const slowSpawnY = barlineYFromElapsed(slowScheduled, slowScheduled - 800, judgeY, scroll);
+    const fastSpawnY = barlineYFromElapsed(fastScheduled, fastScheduled - 800, judgeY, scroll);
+
+    expect(slowSpawnY).toBe(0);
+    expect(fastSpawnY).toBe(0);
   });
 });

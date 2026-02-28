@@ -140,7 +140,7 @@
   * `maxCombo`
   * `accuracy`
   * `playSpeed`
-  * `noteSpeed`
+  * `preSpawnMs`
   * `visibleBottomPercent`
   * `aborted`
   * `playedAt`
@@ -148,12 +148,18 @@
 
 ### オプション値の扱い
 
-* `noteSpeed`: `1..100`
-* `noteSpeed` の既定値は `100`
+* `preSpawnMs`: `100..10000`
+* `preSpawnMs` の既定値は `800`
 * `playSpeed`: `1..200`(整数%)
 * `visibleBottomPercent`: `1..100`
 * 範囲外入力はクラッシュさせず補正して適用
-* ノーツの小節進行速度は `bpm * (noteSpeed/100) * (playSpeed/100)` 小節/分で算出する
+* 判定時刻に使う小節進行速度は `bpm * (playSpeed/100)` 小節/分で算出する
+* `playSpeed` は譜面時間軸専用のオプションとし, 判定時刻および小節線時刻の算出にのみ適用する
+* `preSpawnMs` は描画開始タイミング専用とする
+* `visibleBottomPercent=100` のとき, ノーツは判定時刻の `preSpawnMs` ms前から表示される
+* `visibleBottomPercent=x` のとき, 表示開始は判定時刻の `preSpawnMs * (x/100)` ms前とする
+* `preSpawnMs` による表示リード時間は `playSpeed` 変更の影響を受けない
+* `visibleBottomPercent` が小さく判定線が見えない場合でも、そのまま処理する
 
 ### 譜面データ仕様
 

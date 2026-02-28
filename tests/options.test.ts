@@ -4,8 +4,8 @@ import { normalizePlayOptions } from '../src/usecase/options.js';
 
 describe('normalizePlayOptions', () => {
   test('clamps out of range values and rounds playSpeed', () => {
-    expect(normalizePlayOptions({ noteSpeed: 0, playSpeed: 200.7, visibleBottomPercent: 999 })).toEqual({
-      noteSpeed: 1,
+    expect(normalizePlayOptions({ preSpawnMs: 0, playSpeed: 200.7, visibleBottomPercent: 999 })).toEqual({
+      preSpawnMs: 100,
       playSpeed: 200,
       visibleBottomPercent: 100
     });
@@ -13,7 +13,7 @@ describe('normalizePlayOptions', () => {
 
   test('uses defaults', () => {
     expect(normalizePlayOptions({})).toEqual({
-      noteSpeed: 100,
+      preSpawnMs: 800,
       playSpeed: 100,
       visibleBottomPercent: 100
     });

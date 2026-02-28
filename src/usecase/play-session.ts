@@ -39,7 +39,7 @@ export interface PlayResult {
   maxCombo: number;
   accuracy: number;
   playSpeed: number;
-  noteSpeed: number;
+  preSpawnMs: number;
   visibleBottomPercent: number;
   aborted: boolean;
   playedAt: string;
@@ -60,7 +60,7 @@ export class PlaySession {
   private maxCombo = 0;
 
   private readonly playSpeed: number;
-  private readonly noteSpeed: number;
+  private readonly preSpawnMs: number;
   private readonly visibleBottomPercent: number;
 
   constructor(chart: Chart, options: PlayOptionsInput = {}, window: JudgementWindow = DEFAULT_JUDGEMENT_WINDOW) {
@@ -68,12 +68,12 @@ export class PlaySession {
     this.window = window;
     const normalized = normalizePlayOptions(options);
     this.playSpeed = normalized.playSpeed;
-    this.noteSpeed = normalized.noteSpeed;
+    this.preSpawnMs = normalized.preSpawnMs;
     this.visibleBottomPercent = normalized.visibleBottomPercent;
 
     this.notes = chart.notes.map((note) => ({
       note,
-      scheduledTimeMs: measurePosToMs(note.pos, chart.bpm, this.playSpeed, this.noteSpeed),
+      scheduledTimeMs: measurePosToMs(note.pos, chart.bpm, this.playSpeed),
       consumed: false
     }));
   }
@@ -144,7 +144,7 @@ export class PlaySession {
       maxCombo: this.maxCombo,
       accuracy,
       playSpeed: this.playSpeed,
-      noteSpeed: this.noteSpeed,
+      preSpawnMs: this.preSpawnMs,
       visibleBottomPercent: this.visibleBottomPercent,
       aborted: input.aborted,
       playedAt: input.playedAt

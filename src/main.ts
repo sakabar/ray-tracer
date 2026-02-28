@@ -9,7 +9,7 @@ import { createResultView } from './ui/pixi/result-view.js';
 import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
-import { measurePosToMs } from './usecase/timing.js';
+import { computeScrollPxPerMs, measurePosToMs } from './usecase/timing.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
 import { barlineYFromElapsed, buildFourMeasureBarlines } from './ui/pixi/barline-timeline.js';
 import {
@@ -24,7 +24,7 @@ import {
 interface LiveContext {
   runtime: GameRuntime;
   startedAtMs: number;
-  options: Required<Pick<PlayOptionsInput, 'noteSpeed' | 'playSpeed' | 'visibleBottomPercent'>>;
+  options: Required<Pick<PlayOptionsInput, 'preSpawnMs' | 'playSpeed' | 'visibleBottomPercent'>>;
   scene: Awaited<ReturnType<typeof createGameScene>>;
   mask: Graphics;
   barlineLayer: Graphics;
@@ -37,15 +37,13 @@ interface LiveContext {
   feedbackUntilMs: number;
 }
 
-const NOTE_SCROLL_PX_PER_MS = 1.12;
-
 function readOptionsFromForm(): LiveContext['options'] {
-  const noteSpeed = Number((document.getElementById('noteSpeed') as HTMLInputElement).value);
+  const preSpawnMs = Number((document.getElementById('preSpawnMs') as HTMLInputElement).value);
   const playSpeed = Number((document.getElementById('playSpeed') as HTMLInputElement).value);
   const visibleBottomPercent = Number((document.getElementById('visibleBottomPercent') as HTMLInputElement).value);
 
   return {
-    noteSpeed,
+    preSpawnMs,
     playSpeed,
     visibleBottomPercent
   };
@@ -77,12 +75,13 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
   const canvasWidth = ctx.scene.app.canvas.width;
   const canvasHeight = ctx.scene.app.canvas.height;
   const judgeY = canvasHeight - 120;
+  const scrollPxPerMs = computeScrollPxPerMs(judgeY, ctx.options.preSpawnMs, ctx.options.visibleBottomPercent);
 
   for (const note of noteSnapshots) {
     if (note.consumed) {
       continue;
     }
-    const y = judgeY - (note.scheduledTimeMs - elapsed) * NOTE_SCROLL_PX_PER_MS;
+    const y = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
     if (y < -30 || y > canvasHeight + 30) {
       continue;
     }
@@ -99,9 +98,10 @@ function renderBarlines(ctx: LiveContext, nowMs: number): void {
   const canvasWidth = ctx.scene.app.canvas.width;
   const canvasHeight = ctx.scene.app.canvas.height;
   const judgeY = canvasHeight - 120;
+  const scrollPxPerMs = computeScrollPxPerMs(judgeY, ctx.options.preSpawnMs, ctx.options.visibleBottomPercent);
 
   for (const scheduledTimeMs of ctx.barlineScheduledTimesMs) {
-    const y = barlineYFromElapsed(scheduledTimeMs, elapsed, judgeY, NOTE_SCROLL_PX_PER_MS);
+    const y = barlineYFromElapsed(scheduledTimeMs, elapsed, judgeY, scrollPxPerMs);
     if (y < -12 || y > canvasHeight + 12) {
       continue;
     }
@@ -164,7 +164,7 @@ async function startGame(chart: Chart): Promise<LiveContext> {
   const maxMeasure = chart.notes.reduce((max, note) => Math.max(max, note.pos.measure), 0);
   const barlineMeasures = buildFourMeasureBarlines(maxMeasure + 8);
   const barlineScheduledTimesMs = barlineMeasures.map((measure) =>
-    measurePosToMs({ measure, tick: 0 }, chart.bpm, options.playSpeed, options.noteSpeed)
+    measurePosToMs({ measure, tick: 0 }, chart.bpm, options.playSpeed)
   );
 
   const runtime = new GameRuntime(chart, options);

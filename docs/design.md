@@ -1,0 +1,89 @@
+# PixiJS音楽ゲームMVP設計(doc/requirement.md準拠)
+
+## 1. 目的
+
+TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する。
+
+## 2. レーン設計
+
+### 2.1 表示と内部の分離
+
+* 画面表示は11列: `ASDF | GH | JKL; [Ent]`
+* 内部の判定系統は12系統: `laneId 0..11`
+  * `0..9`: 通常レーン
+  * `10`: Space専用
+  * `11`: Enter専用
+
+### 2.2 描画ジオメトリ
+
+* `laneId 0..9` は同名キー列へ1:1で描画
+* `laneId 10(space)` は `G/H` の2列幅に重ねて描画
+* `laneId 11(enter)` は右端1列に描画
+* レイアウト計算は `lane-layout.ts` に集約する
+
+## 3. ドメインモデル
+
+* `SchemaVersion = 1 | 2`
+* 保存は `schemaVersion=2`
+* `Note = { id, laneId, color, pos }`
+* `laneId in [0,11]`, `tick in [0,15]`, `measure >= 0`
+
+## 4. 入力設計
+
+* 白: `ASDFGHJKL;`
+* 赤: `QWERTYUIOP`
+* Space: `Space`
+* Enter: `Enter`
+* 英字は `toLowerCase` で統一し、Shift入力を受理
+* 色不一致入力は無効(ミスにしない)
+
+## 5. 時間と判定
+
+* 譜面は小節+tick管理
+* 判定はms管理
+* lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
+* 判定窓: Perfect30/Great60/Good100/Bad140/Miss
+* `missWindowMs` は設定値(初期140)
+
+## 6. ゲーム状態
+
+`Idle -> Loading -> Ready -> Playing -> Result -> Idle`
+
+* `Esc` で `Playing -> Result`
+* Esc中断時は `aborted=true`
+
+## 7. 譜面互換設計
+
+### 7.1 保存
+
+* 常にv2保存
+
+### 7.2 読込
+
+* v2: そのまま採用
+* v1: v2へ移行
+  * 旧 `space(lane=5)` -> `lane=10`
+  * 旧 `lane 6..10` -> `lane-1`
+  * 旧 `lane 0..4,11` は据え置き
+* 未対応versionは拒否
+
+## 8. UI反応設計
+
+* キー入力時に対象レーンを短時間点灯
+* 判定成功時に `Perfect/Great/Good/Bad` を短時間表示
+* 判定対象なし入力時は `NoHit` を表示
+* HUDにlead-inカウントダウンを表示
+
+## 9. テスト
+
+* `input-map`: 新マップと大文字入力
+* `lane-layout`: 11列, Space2幅, Enter右端
+* `chart-repo`: v2保存/v1移行
+* `game-runtime`: lead-in中は未完了, 経過後は完了
+* 既存判定/スコア/状態遷移の回帰
+
+## 10. 完了条件
+
+* `npm run lint` 成功
+* `npm test` 成功
+* `npm run build` 成功

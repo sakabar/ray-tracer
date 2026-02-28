@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rhythm MVP</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0b0f1a;
+        color: #f5f5f5;
+        font-family: monospace;
+      }
+      .panel {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px;
+        align-items: center;
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      #game {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      canvas {
+        max-width: 100%;
+        height: auto;
+        border-top: 1px solid #263148;
+      }
+      #status {
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <label>noteSpeed <input id="noteSpeed" type="number" min="1" max="100" value="50" /></label>
+      <label>playSpeed(%) <input id="playSpeed" type="number" min="1" max="200" value="100" /></label>
+      <label>visibleBottom(%) <input id="visibleBottomPercent" type="number" min="1" max="100" value="100" /></label>
+      <label>missWindow(ms) <input id="missWindowMs" type="number" min="1" max="1000" value="140" /></label>
+      <button id="start" type="button">Start</button>
+      <div id="status">idle</div>
+    </div>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+import { Graphics, Text } from 'pixi.js';
+
+import type { LaneId, Chart } from './domain/chart.js';
+import { resolveLaneAction } from './domain/input-map.js';
+import { GameRuntime } from './app/game-runtime.js';
+import { createGameScene } from './ui/pixi/game-scene.js';
+import { createNoteGraphic } from './ui/pixi/note-renderer.js';
+import { createResultView } from './ui/pixi/result-view.js';
+import type { PlayOptionsInput } from './usecase/options.js';
+import { getLaneRect } from './ui/pixi/lane-layout.js';
+
+interface LiveContext {
+  runtime: GameRuntime;
+  startedAtMs: number;
+  options: Required<Pick<PlayOptionsInput, 'noteSpeed' | 'playSpeed' | 'visibleBottomPercent' | 'missWindowMs'>>;
+  scene: Awaited<ReturnType<typeof createGameScene>>;
+  mask: Graphics;
+  hud: Text;
+  feedback: Text;
+  flashLayer: Graphics;
+  flashUntilByLane: Map<LaneId, number>;
+  feedbackUntilMs: number;
+}
+
+function createSampleChart(): Chart {
+  const notes = [] as Chart['notes'];
+  let id = 0;
+  for (let measure = 0; measure < 8; measure += 1) {
+    notes.push({ id: `n${id++}`, laneId: 0, color: 'white', pos: { measure, tick: 0 } });
+    notes.push({ id: `n${id++}`, laneId: 5, color: 'red', pos: { measure, tick: 4 } });
+    notes.push({ id: `n${id++}`, laneId: 10, color: 'space', pos: { measure, tick: 8 } });
+    notes.push({ id: `n${id++}`, laneId: 11, color: 'enter', pos: { measure, tick: 12 } });
+  }
+  return {
+    schemaVersion: 2,
+    title: 'Sample Chart',
+    bpm: 120,
+    notes
+  };
+}
+
+function readOptionsFromForm(): LiveContext['options'] {
+  const noteSpeed = Number((document.getElementById('noteSpeed') as HTMLInputElement).value);
+  const playSpeed = Number((document.getElementById('playSpeed') as HTMLInputElement).value);
+  const visibleBottomPercent = Number((document.getElementById('visibleBottomPercent') as HTMLInputElement).value);
+  const missWindowMs = Number((document.getElementById('missWindowMs') as HTMLInputElement).value);
+
+  return {
+    noteSpeed,
+    playSpeed,
+    visibleBottomPercent,
+    missWindowMs
+  };
+}
+
+function drawMask(mask: Graphics, width: number, height: number, visibleBottomPercent: number): void {
+  const visibleHeight = Math.floor(height * (visibleBottomPercent / 100));
+  const y = height - visibleHeight;
+  mask.clear();
+  mask.rect(0, y, width, visibleHeight);
+  mask.fill(0xffffff);
+}
+
+function mountCanvas(canvas: HTMLCanvasElement): void {
+  const mount = document.getElementById('game');
+  if (!mount) {
+    throw new Error('Missing #game container');
+  }
+  mount.innerHTML = '';
+  mount.appendChild(canvas);
+}
+
+function renderNotes(ctx: LiveContext, nowMs: number): void {
+  const { noteLayer } = ctx.scene;
+  noteLayer.removeChildren();
+
+  const elapsed = nowMs - ctx.startedAtMs - 2000;
+  const noteSnapshots = ctx.runtime.getSession().getNotesSnapshot();
+  const canvasWidth = ctx.scene.app.canvas.width;
+  const canvasHeight = ctx.scene.app.canvas.height;
+  const judgeY = canvasHeight - 120;
+
+  const pxPerMs = 0.12 + ctx.options.noteSpeed * 0.01;
+
+  for (const note of noteSnapshots) {
+    if (note.consumed) {
+      continue;
+    }
+    const y = judgeY - (note.scheduledTimeMs - elapsed) * pxPerMs;
+    if (y < -30 || y > canvasHeight + 30) {
+      continue;
+    }
+    const rect = getLaneRect(note.laneId, canvasWidth);
+    noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, y, rect.width - 8, 14));
+  }
+}
+
+function renderFlashes(ctx: LiveContext, nowMs: number): void {
+  const layer = ctx.flashLayer;
+  layer.clear();
+  const width = ctx.scene.app.canvas.width;
+  const height = ctx.scene.app.canvas.height;
+
+  for (const [laneId, until] of ctx.flashUntilByLane.entries()) {
+    if (until < nowMs) {
+      continue;
+    }
+    const rect = getLaneRect(laneId, width);
+    layer.rect(rect.x, 0, rect.width, height);
+    layer.fill({ color: 0xffffff, alpha: 0.13 });
+  }
+}
+
+function setHud(ctx: LiveContext, nowMs: number): void {
+  const leadIn = ctx.runtime.getLeadInRemainingMs(nowMs);
+  if (leadIn > 0) {
+    const sec = Math.ceil(leadIn / 1000);
+    ctx.hud.text = `Ready ${sec} | Keys: ASDFGHJKL; QWERTYUIOP Space Enter`;
+    return;
+  }
+  ctx.hud.text = 'Play keys: ASDFGHJKL; QWERTYUIOP Space Enter | Esc: abort';
+}
+
+function showFeedback(ctx: LiveContext, text: string, nowMs: number): void {
+  ctx.feedback.text = text;
+  ctx.feedbackUntilMs = nowMs + 500;
+}
+
+function updateFeedback(ctx: LiveContext, nowMs: number): void {
+  if (ctx.feedbackUntilMs < nowMs) {
+    ctx.feedback.text = '';
+  }
+}
+
+async function startGame(): Promise<LiveContext> {
+  const scene = await createGameScene();
+  mountCanvas(scene.app.canvas);
+
+  const options = readOptionsFromForm();
+  const runtime = new GameRuntime(createSampleChart(), options);
+  const startedAtMs = Date.now();
+  runtime.start(startedAtMs);
+
+  const mask = new Graphics();
+  scene.root.addChild(mask);
+  scene.noteLayer.mask = mask;
+  drawMask(mask, scene.app.canvas.width, scene.app.canvas.height, options.visibleBottomPercent);
+
+  const flashLayer = new Graphics();
+  scene.root.addChild(flashLayer);
+
+  const hud = new Text({
+    text: '',
+    style: {
+      fill: 0xffffff,
+      fontSize: 16
+    }
+  });
+  hud.x = 10;
+  hud.y = 8;
+  scene.root.addChild(hud);
+
+  const feedback = new Text({
+    text: '',
+    style: {
+      fill: 0x57d9a3,
+      fontSize: 28
+    }
+  });
+  feedback.x = 10;
+  feedback.y = 36;
+  scene.root.addChild(feedback);
+
+  return {
+    runtime,
+    startedAtMs,
+    options,
+    scene,
+    mask,
+    hud,
+    feedback,
+    flashLayer,
+    flashUntilByLane: new Map(),
+    feedbackUntilMs: 0
+  };
+}
+
+async function bootstrap(): Promise<void> {
+  let live: LiveContext | null = null;
+  let keyHandler: ((event: KeyboardEvent) => void) | null = null;
+  let tickerHandler: (() => void) | null = null;
+
+  const startButton = document.getElementById('start');
+  if (!(startButton instanceof HTMLButtonElement)) {
+    throw new Error('Missing #start button');
+  }
+
+  startButton.addEventListener('click', async () => {
+    if (live) {
+      if (keyHandler) {
+        window.removeEventListener('keydown', keyHandler);
+      }
+      if (tickerHandler) {
+        live.scene.app.ticker.remove(tickerHandler);
+      }
+      live.scene.app.destroy(true, { children: true });
+      live = null;
+    }
+
+    live = await startGame();
+
+    keyHandler = (event) => {
+      if (!live) {
+        return;
+      }
+
+      const now = Date.now();
+      const action = resolveLaneAction(event.key);
+      if (action) {
+        live.flashUntilByLane.set(action.laneId, now + 120);
+      }
+
+      const result = live.runtime.handleKey(event.key, now);
+      if (result.kind === 'abort') {
+        showFeedback(live, 'Aborted', now);
+        return;
+      }
+      if (result.kind !== 'input') {
+        return;
+      }
+
+      if (result.hits.length === 0) {
+        showFeedback(live, 'NoHit', now);
+        return;
+      }
+      showFeedback(live, result.hits[0].judgement, now);
+    };
+    window.addEventListener('keydown', keyHandler);
+
+    tickerHandler = () => {
+      if (!live) {
+        return;
+      }
+      const now = Date.now();
+      live.runtime.update(now);
+      renderNotes(live, now);
+      renderFlashes(live, now);
+      setHud(live, now);
+      updateFeedback(live, now);
+
+      if (live.runtime.getState() === 'Result') {
+        const result = live.runtime.getResult();
+        if (result) {
+          live.scene.resultLayer.removeChildren();
+          const view = createResultView(result);
+          view.x = 12;
+          view.y = 72;
+          live.scene.resultLayer.addChild(view);
+        }
+      }
+    };
+    live.scene.app.ticker.add(tickerHandler);
+
+    (document.getElementById('status') as HTMLDivElement).textContent = 'playing';
+  });
+}
+
+void bootstrap();

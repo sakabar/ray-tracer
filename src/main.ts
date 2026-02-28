@@ -9,6 +9,7 @@ import { createResultView } from './ui/pixi/result-view.js';
 import { FIXED_FEEDBACK_POSITION } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
+import { blurActiveElement } from './ui/blur-active-element.js';
 
 interface LiveContext {
   runtime: GameRuntime;
@@ -197,6 +198,8 @@ async function bootstrap(): Promise<void> {
   }
 
   startButton.addEventListener('click', async () => {
+    blurActiveElement(document);
+
     if (live) {
       if (keyHandler) {
         window.removeEventListener('keydown', keyHandler);

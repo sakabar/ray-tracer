@@ -9,7 +9,9 @@ import { createResultView } from './ui/pixi/result-view.js';
 import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
+import { measurePosToMs } from './usecase/timing.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
+import { barlineYFromElapsed, buildFourMeasureBarlines } from './ui/pixi/barline-timeline.js';
 import {
   buildChartOptions,
   loadChartAssets,
@@ -25,6 +27,8 @@ interface LiveContext {
   options: Required<Pick<PlayOptionsInput, 'noteSpeed' | 'playSpeed' | 'visibleBottomPercent'>>;
   scene: Awaited<ReturnType<typeof createGameScene>>;
   mask: Graphics;
+  barlineLayer: Graphics;
+  barlineScheduledTimesMs: number[];
   hud: Text;
   feedback: Text;
   offsetFeedback: Text;
@@ -87,6 +91,26 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
   }
 }
 
+function renderBarlines(ctx: LiveContext, nowMs: number): void {
+  const layer = ctx.barlineLayer;
+  layer.clear();
+
+  const elapsed = nowMs - ctx.startedAtMs - 2000;
+  const canvasWidth = ctx.scene.app.canvas.width;
+  const canvasHeight = ctx.scene.app.canvas.height;
+  const judgeY = canvasHeight - 120;
+
+  for (const scheduledTimeMs of ctx.barlineScheduledTimesMs) {
+    const y = barlineYFromElapsed(scheduledTimeMs, elapsed, judgeY, NOTE_SCROLL_PX_PER_MS);
+    if (y < -12 || y > canvasHeight + 12) {
+      continue;
+    }
+    layer.moveTo(0, y);
+    layer.lineTo(canvasWidth, y);
+    layer.stroke({ width: 2, color: 0x9dc1e8, alpha: 0.45 });
+  }
+}
+
 function renderFlashes(ctx: LiveContext, nowMs: number): void {
   const layer = ctx.flashLayer;
   layer.clear();
@@ -137,6 +161,12 @@ async function startGame(chart: Chart): Promise<LiveContext> {
   mountCanvas(scene.app.canvas);
 
   const options = readOptionsFromForm();
+  const maxMeasure = chart.notes.reduce((max, note) => Math.max(max, note.pos.measure), 0);
+  const barlineMeasures = buildFourMeasureBarlines(maxMeasure + 8);
+  const barlineScheduledTimesMs = barlineMeasures.map((measure) =>
+    measurePosToMs({ measure, tick: 0 }, chart.bpm, options.playSpeed, options.noteSpeed)
+  );
+
   const runtime = new GameRuntime(chart, options);
   const startedAtMs = Date.now();
   runtime.start(startedAtMs);
@@ -145,6 +175,9 @@ async function startGame(chart: Chart): Promise<LiveContext> {
   scene.root.addChild(mask);
   scene.noteLayer.mask = mask;
   drawMask(mask, scene.app.canvas.width, scene.app.canvas.height, options.visibleBottomPercent);
+
+  const barlineLayer = new Graphics();
+  scene.root.addChildAt(barlineLayer, 1);
 
   const flashLayer = new Graphics();
   scene.root.addChild(flashLayer);
@@ -188,6 +221,8 @@ async function startGame(chart: Chart): Promise<LiveContext> {
     options,
     scene,
     mask,
+    barlineLayer,
+    barlineScheduledTimesMs,
     hud,
     feedback,
     offsetFeedback,
@@ -341,6 +376,7 @@ async function bootstrap(): Promise<void> {
         }
         const now = Date.now();
         live.runtime.update(now);
+        renderBarlines(live, now);
         renderNotes(live, now);
         renderFlashes(live, now);
         setHud(live, now);

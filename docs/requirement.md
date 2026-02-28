@@ -70,12 +70,12 @@
 
 * 判定は `Perfect, Great, Good, Bad, Miss` の5種類
 * 初期判定幅
-  * Perfect: ±30ms
+  * Perfect: ±32ms
   * Great: ±60ms
-  * Good: ±100ms
-  * Bad: ±140ms
+  * Good: ±110ms
+  * Bad: ±160ms
   * Miss: `badMs` 超過または未入力
-* Miss境界は `JudgementWindow.badMs` で管理する(初期値140ms)
+* Miss境界は `JudgementWindow.badMs` で管理する(初期値160ms)
 * 判定はレーンごとに独立して行う
 
 ### 初版実装方針
@@ -174,7 +174,7 @@
 
 ### 受け入れ基準
 
-* 判定境界値(±30ms, ±60ms, ±100ms, ±140ms, `badMs`)のテストを持つ
+* 判定境界値(±32ms, ±60ms, ±110ms, ±160ms, `badMs`)のテストを持つ
 * 固定キー `asdfghjkl; qwertyuiop space enter` と大文字入力のテストを持つ
 * `npm run lint` と `npm test` が成功すること
 

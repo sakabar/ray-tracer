@@ -8,10 +8,10 @@ export interface JudgementWindow {
 }
 
 export const DEFAULT_JUDGEMENT_WINDOW: JudgementWindow = {
-  perfectMs: 30,
+  perfectMs: 32,
   greatMs: 60,
-  goodMs: 100,
-  badMs: 140
+  goodMs: 110,
+  badMs: 160
 };
 
 export function judgeDelta(deltaMs: number, window: JudgementWindow = DEFAULT_JUDGEMENT_WINDOW): Judgement {

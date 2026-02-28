@@ -14,5 +14,6 @@ export function scoreOf(judgement: Judgement): number {
 }
 
 export function calculateMaxScore(chart: Chart): number {
-  return chart.notes.length * scoreOf('Perfect');
+  const unitCount = chart.notes.reduce((sum, note) => sum + (note.kind === 'hold' ? 2 : 1), 0);
+  return unitCount * scoreOf('Perfect');
 }

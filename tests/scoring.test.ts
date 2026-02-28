@@ -29,4 +29,24 @@ describe('scoring', () => {
 
     expect(calculateMaxScore(chart)).toBe(0);
   });
+
+  test('counts hold note as two perfect units', () => {
+    const chart: Chart = {
+      schemaVersion: 3,
+      title: 'hold',
+      bpm: 120,
+      notes: [
+        {
+          id: 'h1',
+          kind: 'hold',
+          laneId: 0,
+          color: 'white',
+          pos: { measure: 0, tick: 0 },
+          endPos: { measure: 0, tick: 4 }
+        }
+      ]
+    };
+
+    expect(calculateMaxScore(chart)).toBe(2000);
+  });
 });

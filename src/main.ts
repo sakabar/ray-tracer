@@ -92,17 +92,42 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
   const canvasHeight = ctx.scene.app.canvas.height;
   const judgeY = canvasHeight - 120;
   const scrollPxPerMs = computeScrollPxPerMs(judgeY, ctx.options.preSpawnMs, ctx.options.visibleBottomPercent);
+  const failedHoldAlpha = 0.4;
 
   for (const note of noteSnapshots) {
-    if (note.consumed) {
+    if (note.kind === 'tap' && note.consumed) {
       continue;
     }
-    const y = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
-    if (y < -30 || y > canvasHeight + 30) {
+    if (note.kind === 'hold' && note.consumed && !note.failedVisual) {
       continue;
     }
+
     const rect = getLaneRect(note.laneId, canvasWidth);
-    noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, y, rect.width - 8, 14));
+    if (note.kind === 'tap') {
+      const y = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
+      if (y < -30 || y > canvasHeight + 30) {
+        continue;
+      }
+      noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, y, rect.width - 8, 14));
+      continue;
+    }
+
+    if (note.endScheduledTimeMs === undefined) {
+      continue;
+    }
+    const startY = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
+    const endY = judgeY - (note.endScheduledTimeMs - elapsed) * scrollPxPerMs;
+    const minY = Math.min(startY, endY);
+    const maxY = Math.max(startY, endY);
+    if (maxY < -30 || minY > canvasHeight + 30) {
+      continue;
+    }
+
+    const bodyHeight = Math.max(2, maxY - minY);
+    const alpha = note.failedVisual ? failedHoldAlpha : 1;
+    noteLayer.addChild(createNoteGraphic(note.color, rect.x + 12, minY, rect.width - 24, bodyHeight, alpha));
+    noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, startY, rect.width - 8, 14, alpha));
+    noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, endY, rect.width - 8, 14, alpha));
   }
 }
 
@@ -251,6 +276,7 @@ async function startGame(chart: Chart): Promise<LiveContext> {
 async function bootstrap(): Promise<void> {
   let live: LiveContext | null = null;
   let keyHandler: ((event: KeyboardEvent) => void) | null = null;
+  let keyUpHandler: ((event: KeyboardEvent) => void) | null = null;
   let tickerHandler: (() => void) | null = null;
   let selectedChart: Chart | null = null;
   let chartOptions: ChartOption[] = [];
@@ -521,7 +547,7 @@ async function bootstrap(): Promise<void> {
       live.flashUntilByLane.set(action.laneId, now + 120);
     }
 
-    const result = live.runtime.handleKey(event.key, now);
+    const result = live.runtime.handleKeyDown(event.key, now);
     if (result.kind === 'abort') {
       showFeedback(live, 'Aborted', now);
       return;
@@ -537,6 +563,25 @@ async function bootstrap(): Promise<void> {
     showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
   };
   window.addEventListener('keydown', keyHandler);
+
+  keyUpHandler = (event) => {
+    if (shouldSuppressGameplayInput(event)) {
+      return;
+    }
+    if (!live || live.runtime.getState() !== 'Playing') {
+      return;
+    }
+    const now = Date.now();
+    const result = live.runtime.handleKeyUp(event.key, now);
+    if (result.kind !== 'input') {
+      return;
+    }
+    if (result.hits.length === 0) {
+      return;
+    }
+    showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
+  };
+  window.addEventListener('keyup', keyUpHandler);
 }
 
 void bootstrap();

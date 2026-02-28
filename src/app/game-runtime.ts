@@ -41,6 +41,10 @@ export class GameRuntime {
   }
 
   public handleKey(key: string, nowMs: number): KeyHandleResult {
+    return this.handleKeyDown(key, nowMs);
+  }
+
+  public handleKeyDown(key: string, nowMs: number): KeyHandleResult {
     if (this.state !== 'Playing') {
       return { kind: 'ignored', hits: [] };
     }
@@ -56,7 +60,24 @@ export class GameRuntime {
     }
 
     const elapsed = nowMs - this.startAtMs - LEAD_IN_MS;
-    const hits = this.session.handleInput(action, elapsed);
+    const hits = this.session.handleKeyDown(action, elapsed);
+    if (this.session.getRemainingCount() === 0) {
+      this.complete(nowMs, false);
+    }
+    return { kind: 'input', hits };
+  }
+
+  public handleKeyUp(key: string, nowMs: number): KeyHandleResult {
+    if (this.state !== 'Playing') {
+      return { kind: 'ignored', hits: [] };
+    }
+    const action = resolveLaneAction(key);
+    if (!action) {
+      return { kind: 'ignored', hits: [] };
+    }
+
+    const elapsed = nowMs - this.startAtMs - LEAD_IN_MS;
+    const hits = this.session.handleKeyUp(action, elapsed);
     if (this.session.getRemainingCount() === 0) {
       this.complete(nowMs, false);
     }

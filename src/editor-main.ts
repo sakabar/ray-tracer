@@ -16,6 +16,7 @@ type NoteTemplate = {
   label: string;
   laneId: LaneId;
   color: NoteColor;
+  kind: 'tap' | 'hold';
   row: number;
   columnStart: number;
   columnSpan?: number;
@@ -42,6 +43,7 @@ function createTemplates(): NoteTemplate[] {
     label,
     laneId: laneId as LaneId,
     color: 'red' as const,
+    kind: 'tap' as const,
     row: 1,
     columnStart: laneId + 1
   }));
@@ -49,20 +51,41 @@ function createTemplates(): NoteTemplate[] {
     label,
     laneId: laneId as LaneId,
     color: 'white' as const,
+    kind: 'tap' as const,
     row: 2,
+    columnStart: laneId + 1
+  }));
+  const redHold = RED_KEYS.map((label, laneId) => ({
+    label: `${label}-H`,
+    laneId: laneId as LaneId,
+    color: 'red' as const,
+    kind: 'hold' as const,
+    row: 4,
+    columnStart: laneId + 1
+  }));
+  const whiteHold = WHITE_KEYS.map((label, laneId) => ({
+    label: `${label}-H`,
+    laneId: laneId as LaneId,
+    color: 'white' as const,
+    kind: 'hold' as const,
+    row: 5,
     columnStart: laneId + 1
   }));
   return [
     ...red,
     ...white,
-    { label: 'Enter', laneId: 11, color: 'enter', row: 2, columnStart: 11 },
-    { label: 'Space', laneId: 10, color: 'space', row: 3, columnStart: 5, columnSpan: 2 }
+    { label: 'Enter', laneId: 11, color: 'enter', kind: 'tap', row: 2, columnStart: 11 },
+    { label: 'Space', laneId: 10, color: 'space', kind: 'tap', row: 3, columnStart: 5, columnSpan: 2 },
+    ...redHold,
+    ...whiteHold,
+    { label: 'Enter-H', laneId: 11, color: 'enter', kind: 'hold', row: 5, columnStart: 11 },
+    { label: 'Space-H', laneId: 10, color: 'space', kind: 'hold', row: 6, columnStart: 5, columnSpan: 2 }
   ];
 }
 
 function createEmptyChart(): Chart {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     title: 'Untitled',
     bpm: 120,
     notes: []
@@ -204,6 +227,7 @@ async function bootstrapEditor(): Promise<void> {
   let selectedTemplate = createTemplates()[0];
   let viewportStartTick = 0;
   let dragState: DragState | null = null;
+  let pendingHoldStart: MeasurePos | null = null;
 
   const templates = createTemplates();
 
@@ -233,6 +257,7 @@ async function bootstrapEditor(): Promise<void> {
 
   const setSelectedTemplate = (template: NoteTemplate): void => {
     selectedTemplate = template;
+    pendingHoldStart = null;
     for (const element of palette.querySelectorAll('button[data-template]')) {
       if (!(element instanceof HTMLButtonElement)) {
         continue;
@@ -306,8 +331,39 @@ async function bootstrapEditor(): Promise<void> {
       return;
     }
 
+    if (selectedTemplate.kind === 'hold') {
+      if (pendingHoldStart === null) {
+        pendingHoldStart = pos;
+        setStatus(`hold start: M${pos.measure}:${pos.tick}`);
+        return;
+      }
+      const startTick = pendingHoldStart.measure * 16 + pendingHoldStart.tick;
+      const endTick = pos.measure * 16 + pos.tick;
+      if (endTick <= startTick) {
+        setStatus('error: hold end must be after start');
+        return;
+      }
+
+      const nextNote: Note = {
+        id: nextNoteId(chart),
+        kind: 'hold',
+        laneId: selectedTemplate.laneId,
+        color: selectedTemplate.color,
+        pos: pendingHoldStart,
+        endPos: pos
+      };
+      pendingHoldStart = null;
+      try {
+        commit(addNote(chart, nextNote), `added: ${nextNote.id}`);
+      } catch (error) {
+        setStatus(`error: ${(error as Error).message}`);
+      }
+      return;
+    }
+
     const nextNote: Note = {
       id: nextNoteId(chart),
+      kind: 'tap',
       laneId: selectedTemplate.laneId,
       color: selectedTemplate.color,
       pos

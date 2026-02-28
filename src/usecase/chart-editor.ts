@@ -1,5 +1,16 @@
 import { assertValidChart, type Chart, type LaneId, type MeasurePos, type Note } from '../domain/chart.js';
 
+function toAbsoluteTick(pos: MeasurePos): number {
+  return pos.measure * 16 + pos.tick;
+}
+
+function fromAbsoluteTick(absoluteTick: number): MeasurePos {
+  return {
+    measure: Math.floor(absoluteTick / 16),
+    tick: absoluteTick % 16
+  };
+}
+
 export function addNote(chart: Chart, note: Note): Chart {
   const next: Chart = {
     ...chart,
@@ -22,11 +33,23 @@ export function moveNoteById(chart: Chart, noteId: string, laneId: LaneId, pos: 
     return chart;
   }
 
-  const moved: Note = {
-    ...target,
-    laneId,
-    pos
-  };
+  let moved: Note;
+  if (target.kind === 'hold') {
+    const deltaTick = toAbsoluteTick(pos) - toAbsoluteTick(target.pos);
+    const nextEndTick = toAbsoluteTick(target.endPos) + deltaTick;
+    moved = {
+      ...target,
+      laneId,
+      pos,
+      endPos: fromAbsoluteTick(nextEndTick)
+    };
+  } else {
+    moved = {
+      ...target,
+      laneId,
+      pos
+    };
+  }
 
   const next: Chart = {
     ...chart,

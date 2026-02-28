@@ -25,9 +25,11 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 ## 3. ドメインモデル
 
-* `SchemaVersion = 1 | 2`
-* 保存は `schemaVersion=2`
-* `Note = { id, laneId, color, pos }`
+* `SchemaVersion = 1 | 2 | 3`
+* 保存は `schemaVersion=3`
+* `Note` は判別可能union
+  * `TapNote = { id, laneId, color, kind:'tap', pos }`
+  * `HoldNote = { id, laneId, color, kind:'hold', pos, endPos }`
 * `laneId in [0,11]`, `tick in [0,15]`, `measure >= 0`
 
 ## 4. 入力設計
@@ -62,6 +64,9 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
 * 判定窓: Perfect32/Great60/Good110/Bad160/Miss
 * Miss境界は `JudgementWindow.badMs` を使用する(初期160)
+* Holdは `keydown` で始点判定, `keyup` で終点判定を行う
+* Hold終点前の早離し(判定窓外)はMiss
+* Hold中の終点放置は `end + badMs` 超過でauto miss
 
 ## 6. ゲーム状態
 
@@ -74,12 +79,13 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 ### 7.1 保存
 
-* 常にv2保存
+* 常にv3保存
 
 ### 7.2 読込
 
-* v2: そのまま採用
-* v1: v2へ移行
+* v3: そのまま採用
+* v2: v3へ移行(`kind:'tap'`付与)
+* v1: v2へ移行後にv3へ移行
   * 旧 `space(lane=5)` -> `lane=10`
   * 旧 `lane 6..10` -> `lane-1`
   * 旧 `lane 0..4,11` は据え置き
@@ -103,8 +109,9 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 * `input-map`: 新マップと大文字入力
 * `lane-layout`: 11列, Space2幅, Enter右端
-* `chart-repo`: v2保存/v1移行
+* `chart-repo`: v3保存/v1,v2移行
 * `game-runtime`: lead-in中は未完了, 経過後は完了
+* `play-session`: hold始点/終点判定, 途中離しmiss, holdのmaxCombo/maxScore集計
 * 既存判定/スコア/状態遷移の回帰
 
 ## 10. 完了条件
@@ -146,5 +153,6 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 ### 11.4 保存/読込
 
-* 保存は既存 `saveChart` を利用し `schemaVersion=2` でダウンロード
+* 保存は既存 `saveChart` を利用し `schemaVersion=3` でダウンロード
 * 読込は `loadChart` を利用し, 不正データはエラー表示して反映しない
+* Holdノーツは2クリック(`start->end`)で配置する

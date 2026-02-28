@@ -4,23 +4,23 @@ import { loadChart, saveChart } from '../src/infra/chart-repo.js';
 import type { Chart } from '../src/domain/chart.js';
 
 const validChartV2: Chart = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   title: 'sample',
   bpm: 120,
   notes: [
-    { id: 'n1', laneId: 0, color: 'white', pos: { measure: 0, tick: 0 } },
-    { id: 'n2', laneId: 5, color: 'red', pos: { measure: 1, tick: 4 } },
-    { id: 'n3', laneId: 10, color: 'space', pos: { measure: 2, tick: 8 } }
+    { id: 'n1', kind: 'tap', laneId: 0, color: 'white', pos: { measure: 0, tick: 0 } },
+    { id: 'n2', kind: 'tap', laneId: 5, color: 'red', pos: { measure: 1, tick: 4 } },
+    { id: 'n3', kind: 'tap', laneId: 10, color: 'space', pos: { measure: 2, tick: 8 } }
   ]
 };
 
 describe('chart-repo', () => {
-  test('loads valid v2 chart json', () => {
+  test('loads valid v2 chart json as schemaVersion=3', () => {
     const json = JSON.stringify(validChartV2);
     expect(loadChart(json)).toEqual(validChartV2);
   });
 
-  test('migrates v1 to v2 lane model', () => {
+  test('migrates v1 to v3 lane model', () => {
     const v1 = {
       schemaVersion: 1,
       title: 'legacy',
@@ -33,7 +33,7 @@ describe('chart-repo', () => {
     };
 
     const migrated = loadChart(JSON.stringify(v1));
-    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.schemaVersion).toBe(3);
     expect(migrated.notes.find((n) => n.id === 'old-space')?.laneId).toBe(10);
     expect(migrated.notes.find((n) => n.id === 'old-h')?.laneId).toBe(5);
     expect(migrated.notes.find((n) => n.id === 'old-enter')?.laneId).toBe(11);
@@ -44,10 +44,11 @@ describe('chart-repo', () => {
     expect(() => loadChart(json)).toThrow(/schemaVersion/);
   });
 
-  test('saves as schemaVersion 2 with stable key order', () => {
+  test('saves as schemaVersion 3 with stable key order', () => {
     const serialized = saveChart(validChartV2);
-    expect(serialized).toContain('"schemaVersion": 2');
+    expect(serialized).toContain('"schemaVersion": 3');
     expect(serialized.indexOf('"schemaVersion"')).toBeLessThan(serialized.indexOf('"title"'));
     expect(serialized).toContain('"notes"');
+    expect(serialized).toContain('"kind": "tap"');
   });
 });

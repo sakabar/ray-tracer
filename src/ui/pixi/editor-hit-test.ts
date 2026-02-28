@@ -58,13 +58,26 @@ export function measurePosFromY(y: number, metrics: ViewportMetrics): MeasurePos
 }
 
 export function getNoteBounds(note: Note, metrics: ViewportMetrics): NoteBounds {
-  const absoluteTick = note.pos.measure * 16 + note.pos.tick;
-  const y = metrics.canvasHeight - (absoluteTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
+  const startTick = note.pos.measure * 16 + note.pos.tick;
+  const startY = metrics.canvasHeight - (startTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
   const laneRect = getLaneRect(note.laneId, metrics.canvasWidth);
+  if (note.kind === 'hold') {
+    const endTick = note.endPos.measure * 16 + note.endPos.tick;
+    const endY = metrics.canvasHeight - (endTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
+    const top = Math.min(startY, endY);
+    const height = Math.max(6, Math.abs(startY - endY) + (metrics.tickHeight - 2));
+    return {
+      noteId: note.id,
+      x: laneRect.x + 2,
+      y: top,
+      width: Math.max(8, laneRect.width - 4),
+      height
+    };
+  }
   return {
     noteId: note.id,
     x: laneRect.x + 2,
-    y,
+    y: startY,
     width: Math.max(8, laneRect.width - 4),
     height: Math.max(6, metrics.tickHeight - 2)
   };

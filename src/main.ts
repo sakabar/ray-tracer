@@ -6,6 +6,7 @@ import { GameRuntime } from './app/game-runtime.js';
 import { createGameScene } from './ui/pixi/game-scene.js';
 import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createResultView } from './ui/pixi/result-view.js';
+import { FIXED_FEEDBACK_POSITION } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 
@@ -167,8 +168,8 @@ async function startGame(): Promise<LiveContext> {
       fontSize: 28
     }
   });
-  feedback.x = 10;
-  feedback.y = 36;
+  feedback.x = FIXED_FEEDBACK_POSITION.x;
+  feedback.y = FIXED_FEEDBACK_POSITION.y;
   scene.root.addChild(feedback);
 
   return {

@@ -70,8 +70,7 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 ## 8. UI反応設計
 
 * キー入力時に対象レーンを短時間点灯
-* 判定成功時に `Perfect/Great/Good/Bad` を短時間表示
-* 判定対象なし入力時は `NoHit` を表示
+* フィードバック表示(`Perfect/Great/Good/Bad`, `NoHit`, `Aborted`)は固定座標 `x=640, y=252` に短時間表示
 * HUDにlead-inカウントダウンを表示
 
 ## 9. テスト

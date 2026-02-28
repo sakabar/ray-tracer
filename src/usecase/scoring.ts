@@ -1,4 +1,5 @@
 import type { Judgement } from './judgement.js';
+import type { Chart } from '../domain/chart.js';
 
 export const SCORE_MAP: Record<Judgement, number> = {
   Perfect: 1000,
@@ -10,4 +11,8 @@ export const SCORE_MAP: Record<Judgement, number> = {
 
 export function scoreOf(judgement: Judgement): number {
   return SCORE_MAP[judgement];
+}
+
+export function calculateMaxScore(chart: Chart): number {
+  return chart.notes.length * scoreOf('Perfect');
 }

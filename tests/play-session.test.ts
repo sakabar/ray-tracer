@@ -54,6 +54,7 @@ describe('PlaySession', () => {
     const result = session.finish({ aborted: true, playedAt: '2026-02-28T00:00:00.000Z' });
     expect(result.aborted).toBe(true);
     expect(result.totalNotes).toBe(3);
+    expect(result.maxScore).toBe(3000);
     expect(result.playedAt).toBe('2026-02-28T00:00:00.000Z');
   });
 });

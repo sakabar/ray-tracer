@@ -2,7 +2,7 @@ import type { Chart, Note, NoteColor } from '../domain/chart.js';
 import type { LaneAction } from '../domain/input-map.js';
 import { judgeDelta, type Judgement, type JudgementWindow, DEFAULT_JUDGEMENT_WINDOW, isAutoMiss } from './judgement.js';
 import { normalizePlayOptions, type PlayOptionsInput } from './options.js';
-import { scoreOf } from './scoring.js';
+import { calculateMaxScore, scoreOf } from './scoring.js';
 import { measurePosToMs } from './timing.js';
 
 interface RuntimeNote {
@@ -35,6 +35,7 @@ export interface PlayResult {
   bad: number;
   miss: number;
   score: number;
+  maxScore: number;
   maxCombo: number;
   accuracy: number;
   playSpeed: number;
@@ -128,7 +129,7 @@ export class PlaySession {
   public finish(input: { aborted: boolean; playedAt: string }): PlayResult {
     const totalNotes = this.chart.notes.length;
     const weighted = this.score;
-    const maxPossible = totalNotes * 1000;
+    const maxPossible = calculateMaxScore(this.chart);
     const accuracy = maxPossible === 0 ? 0 : (weighted / maxPossible) * 100;
 
     return {
@@ -141,6 +142,7 @@ export class PlaySession {
       bad: this.bad,
       miss: this.miss,
       score: this.score,
+      maxScore: maxPossible,
       maxCombo: this.maxCombo,
       accuracy,
       playSpeed: this.playSpeed,

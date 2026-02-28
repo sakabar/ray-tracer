@@ -1,17 +1,11 @@
 import { Container, Text } from 'pixi.js';
 
 import type { PlayResult } from '../../usecase/play-session.js';
+import { buildResultLines } from './result-lines.js';
 
 export function createResultView(result: PlayResult): Container {
   const container = new Container();
-  const lines = [
-    `Title: ${result.title}`,
-    `Score: ${result.score}`,
-    `Perfect/Great/Good/Bad/Miss: ${result.perfect}/${result.great}/${result.good}/${result.bad}/${result.miss}`,
-    `MaxCombo: ${result.maxCombo}`,
-    `Accuracy: ${result.accuracy.toFixed(2)}%`,
-    `Aborted: ${result.aborted}`
-  ];
+  const lines = buildResultLines(result);
 
   lines.forEach((line, index) => {
     const text = new Text({

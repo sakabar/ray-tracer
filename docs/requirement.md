@@ -119,6 +119,14 @@
 * 1回の入力イベントで条件を満たす複数ノーツを同時消費可能
 * 白キー入力は白ノーツのみ、赤キー入力は赤ノーツのみ判定対象
 * 色不一致入力は無効入力として扱い、Missは発生させない
+* `Ctrl` 押下中のキー入力は演奏打鍵として扱わない
+* Play画面ショートカット
+  * `Ctrl-r`: 最初から再生
+  * `Ctrl-k`: `visibleBottomPercent` を `+1`
+  * `Ctrl-j`: `visibleBottomPercent` を `-1`
+  * `Ctrl-l`: `playSpeed` を `+1`
+  * `Ctrl-h`: `playSpeed` を `-1`
+* 上記ショートカットは `Ready` と `Result` でのみ有効とし, `Playing` 中は無効とする
 
 ### Miss確定ルール
 

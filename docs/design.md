@@ -38,6 +38,9 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * Enter: `Enter`
 * 英字は `toLowerCase` で統一し、Shift入力を受理
 * 色不一致入力は無効(ミスにしない)
+* `Ctrl` 押下中のキー入力は演奏打鍵として扱わない
+* Playショートカット(`Ctrl-r/j/k/h/l`)は `Ready` と `Result` でのみ有効にする
+* `Ctrl-h/l` は `playSpeed` を `1..200` で増減し, `Ctrl-j/k` は `visibleBottomPercent` を `1..100` で増減する
 
 ## 5. 時間と判定
 

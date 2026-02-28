@@ -11,6 +11,13 @@ import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosToMs } from './usecase/timing.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
+import {
+  clampPlaySpeed,
+  clampVisibleBottomPercent,
+  resolveCtrlShortcut,
+  shouldSuppressGameplayInput,
+  type PlayKeyboardPhase
+} from './usecase/play-keyboard.js';
 import { barlineYFromElapsed, buildFourMeasureBarlines } from './ui/pixi/barline-timeline.js';
 import {
   buildChartOptions,
@@ -246,6 +253,7 @@ async function bootstrap(): Promise<void> {
   let tickerHandler: (() => void) | null = null;
   let selectedChart: Chart | null = null;
   let chartOptions: ChartOption[] = [];
+  let isStarting = false;
 
   const startButton = document.getElementById('start');
   if (!(startButton instanceof HTMLButtonElement)) {
@@ -270,6 +278,11 @@ async function bootstrap(): Promise<void> {
   const visibleBottomInput = document.getElementById('visibleBottomPercent');
   if (!(visibleBottomInput instanceof HTMLInputElement)) {
     throw new Error('Missing #visibleBottomPercent');
+  }
+
+  const playSpeedInput = document.getElementById('playSpeed');
+  if (!(playSpeedInput instanceof HTMLInputElement)) {
+    throw new Error('Missing #playSpeed');
   }
 
   const derivedValues = document.getElementById('derivedValues');
@@ -300,6 +313,88 @@ async function bootstrap(): Promise<void> {
     selectedChart = selected.chart;
     startButton.disabled = false;
     status.textContent = `ready: ${selected.label}`;
+  };
+
+  const resolveKeyboardPhase = (): PlayKeyboardPhase => {
+    if (!live) {
+      return 'Ready';
+    }
+    return live.runtime.getState() === 'Result' ? 'Result' : 'Playing';
+  };
+
+  const adjustVisibleBottomPercent = (delta: number): void => {
+    const current = Number(visibleBottomInput.value);
+    const base = Number.isFinite(current) ? current : 100;
+    visibleBottomInput.value = String(clampVisibleBottomPercent(base + delta));
+    refreshDerivedValues();
+  };
+
+  const adjustPlaySpeedPercent = (delta: number): void => {
+    const current = Number(playSpeedInput.value);
+    const base = Number.isFinite(current) ? current : 100;
+    playSpeedInput.value = String(clampPlaySpeed(base + delta));
+  };
+
+  const stopLive = (): void => {
+    if (!live) {
+      return;
+    }
+    if (tickerHandler) {
+      live.scene.app.ticker.remove(tickerHandler);
+      tickerHandler = null;
+    }
+    live.scene.app.destroy(true, { children: true });
+    live = null;
+  };
+
+  const startOrRestartGame = async (): Promise<void> => {
+    if (isStarting) {
+      return;
+    }
+    blurActiveElement(document);
+
+    try {
+      isStarting = true;
+      if (!selectedChart) {
+        setLoadError('chart is not loaded');
+        return;
+      }
+
+      stopLive();
+      live = await startGame(selectedChart);
+
+      tickerHandler = () => {
+        if (!live) {
+          return;
+        }
+        const now = Date.now();
+        live.runtime.update(now);
+        renderBarlines(live, now);
+        renderNotes(live, now);
+        renderFlashes(live, now);
+        setHud(live, now);
+        updateFeedback(live, now);
+
+        if (live.runtime.getState() === 'Result') {
+          const result = live.runtime.getResult();
+          if (result) {
+            live.scene.resultLayer.removeChildren();
+            const view = createResultView(result);
+            view.x = 12;
+            view.y = 72;
+            live.scene.resultLayer.addChild(view);
+          }
+        }
+      };
+      live.scene.app.ticker.add(tickerHandler);
+
+      status.textContent = 'playing';
+    } catch (error) {
+      status.textContent = 'error';
+      console.error(error);
+    } finally {
+      isStarting = false;
+    }
   };
 
   try {
@@ -351,87 +446,65 @@ async function bootstrap(): Promise<void> {
     void loadSelectedChart(chartSelect.value);
   });
 
-  startButton.addEventListener('click', async () => {
-    blurActiveElement(document);
+  startButton.addEventListener('click', () => {
+    void startOrRestartGame();
+  });
 
-    try {
-      if (!selectedChart) {
-        setLoadError('chart is not loaded');
+  keyHandler = (event) => {
+    const phase = resolveKeyboardPhase();
+    const ctrlShortcut = resolveCtrlShortcut(event, phase);
+    if (ctrlShortcut) {
+      event.preventDefault();
+      if (ctrlShortcut === 'RestartFromBeginning') {
+        void startOrRestartGame();
         return;
       }
-
-      if (live) {
-        if (keyHandler) {
-          window.removeEventListener('keydown', keyHandler);
-        }
-        if (tickerHandler) {
-          live.scene.app.ticker.remove(tickerHandler);
-        }
-        live.scene.app.destroy(true, { children: true });
-        live = null;
+      if (ctrlShortcut === 'IncreaseVisibleBottomPercent') {
+        adjustVisibleBottomPercent(1);
+        return;
       }
-
-      live = await startGame(selectedChart);
-
-      keyHandler = (event) => {
-        if (!live) {
-          return;
-        }
-
-        const now = Date.now();
-        const action = resolveLaneAction(event.key);
-        if (action) {
-          live.flashUntilByLane.set(action.laneId, now + 120);
-        }
-
-        const result = live.runtime.handleKey(event.key, now);
-        if (result.kind === 'abort') {
-          showFeedback(live, 'Aborted', now);
-          return;
-        }
-        if (result.kind !== 'input') {
-          return;
-        }
-
-        if (result.hits.length === 0) {
-          showFeedback(live, 'NoHit', now);
-          return;
-        }
-        showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
-      };
-      window.addEventListener('keydown', keyHandler);
-
-      tickerHandler = () => {
-        if (!live) {
-          return;
-        }
-        const now = Date.now();
-        live.runtime.update(now);
-        renderBarlines(live, now);
-        renderNotes(live, now);
-        renderFlashes(live, now);
-        setHud(live, now);
-        updateFeedback(live, now);
-
-        if (live.runtime.getState() === 'Result') {
-          const result = live.runtime.getResult();
-          if (result) {
-            live.scene.resultLayer.removeChildren();
-            const view = createResultView(result);
-            view.x = 12;
-            view.y = 72;
-            live.scene.resultLayer.addChild(view);
-          }
-        }
-      };
-      live.scene.app.ticker.add(tickerHandler);
-
-      status.textContent = 'playing';
-    } catch (error) {
-      status.textContent = 'error';
-      console.error(error);
+      if (ctrlShortcut === 'DecreaseVisibleBottomPercent') {
+        adjustVisibleBottomPercent(-1);
+        return;
+      }
+      if (ctrlShortcut === 'IncreasePlaySpeedPercent') {
+        adjustPlaySpeedPercent(1);
+        return;
+      }
+      adjustPlaySpeedPercent(-1);
+      return;
     }
-  });
+
+    if (shouldSuppressGameplayInput(event)) {
+      return;
+    }
+
+    if (!live || live.runtime.getState() !== 'Playing') {
+      return;
+    }
+
+    const now = Date.now();
+    const action = resolveLaneAction(event.key);
+    if (action) {
+      live.flashUntilByLane.set(action.laneId, now + 120);
+    }
+
+    const result = live.runtime.handleKey(event.key, now);
+    if (result.kind === 'abort') {
+      showFeedback(live, 'Aborted', now);
+      return;
+    }
+    if (result.kind !== 'input') {
+      return;
+    }
+
+    if (result.hits.length === 0) {
+      showFeedback(live, 'NoHit', now);
+      return;
+    }
+    showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
+  };
+  window.addEventListener('keydown', keyHandler);
 }
 
 void bootstrap();

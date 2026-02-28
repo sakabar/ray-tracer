@@ -6,7 +6,7 @@ import { GameRuntime } from './app/game-runtime.js';
 import { createGameScene } from './ui/pixi/game-scene.js';
 import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createResultView } from './ui/pixi/result-view.js';
-import { FIXED_FEEDBACK_POSITION } from './ui/pixi/feedback-layout.js';
+import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
@@ -19,6 +19,7 @@ interface LiveContext {
   mask: Graphics;
   hud: Text;
   feedback: Text;
+  offsetFeedback: Text;
   flashLayer: Graphics;
   flashUntilByLane: Map<LaneId, number>;
   feedbackUntilMs: number;
@@ -123,14 +124,22 @@ function setHud(ctx: LiveContext, nowMs: number): void {
   ctx.hud.text = 'Play keys: ASDFGHJKL; QWERTYUIOP Space Enter | Esc: abort';
 }
 
-function showFeedback(ctx: LiveContext, text: string, nowMs: number): void {
+function showFeedback(ctx: LiveContext, text: string, nowMs: number, deltaMs?: number): void {
   ctx.feedback.text = text;
+  if (deltaMs === undefined) {
+    ctx.offsetFeedback.text = '';
+  } else {
+    const offset = formatTimingOffset(deltaMs);
+    ctx.offsetFeedback.text = offset.text;
+    ctx.offsetFeedback.style.fill = offset.color;
+  }
   ctx.feedbackUntilMs = nowMs + 500;
 }
 
 function updateFeedback(ctx: LiveContext, nowMs: number): void {
   if (ctx.feedbackUntilMs < nowMs) {
     ctx.feedback.text = '';
+    ctx.offsetFeedback.text = '';
   }
 }
 
@@ -173,6 +182,17 @@ async function startGame(): Promise<LiveContext> {
   feedback.y = FIXED_FEEDBACK_POSITION.y;
   scene.root.addChild(feedback);
 
+  const offsetFeedback = new Text({
+    text: '',
+    style: {
+      fill: 0x3b82f6,
+      fontSize: 22
+    }
+  });
+  offsetFeedback.x = FIXED_FEEDBACK_POSITION.x;
+  offsetFeedback.y = FIXED_FEEDBACK_POSITION.y + FEEDBACK_OFFSET_Y;
+  scene.root.addChild(offsetFeedback);
+
   return {
     runtime,
     startedAtMs,
@@ -181,6 +201,7 @@ async function startGame(): Promise<LiveContext> {
     mask,
     hud,
     feedback,
+    offsetFeedback,
     flashLayer,
     flashUntilByLane: new Map(),
     feedbackUntilMs: 0
@@ -237,7 +258,7 @@ async function bootstrap(): Promise<void> {
         showFeedback(live, 'NoHit', now);
         return;
       }
-      showFeedback(live, result.hits[0].judgement, now);
+      showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
     };
     window.addEventListener('keydown', keyHandler);
 

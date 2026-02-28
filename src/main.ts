@@ -7,7 +7,7 @@ import { createGameScene } from './ui/pixi/game-scene.js';
 import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createResultView } from './ui/pixi/result-view.js';
 import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from './ui/pixi/feedback-layout.js';
-import type { PlayOptionsInput } from './usecase/options.js';
+import { normalizePlayOptions, type PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosToMs } from './usecase/timing.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
@@ -27,6 +27,7 @@ import {
   type ChartOption,
   type ChartRawLoader
 } from './app/chart-catalog.js';
+import { loadPlaySettings, savePlaySettings } from './app/play-settings-storage.js';
 
 interface LiveContext {
   runtime: GameRuntime;
@@ -290,12 +291,37 @@ async function bootstrap(): Promise<void> {
     throw new Error('Missing #derivedValues');
   }
 
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+
+  const persisted = loadPlaySettings(storage);
+  preSpawnMsInput.value = String(persisted.options.preSpawnMs);
+  playSpeedInput.value = String(persisted.options.playSpeed);
+  visibleBottomInput.value = String(persisted.options.visibleBottomPercent);
+
   const refreshDerivedValues = (): void => {
     renderDerivedValues(derivedValues);
   };
 
+  const persistFormValues = (): void => {
+    const normalized = normalizePlayOptions(readOptionsFromForm());
+    savePlaySettings(storage, {
+      chartPath: chartSelect.value,
+      preSpawnMs: normalized.preSpawnMs,
+      playSpeed: normalized.playSpeed,
+      visibleBottomPercent: normalized.visibleBottomPercent
+    });
+  };
+
   preSpawnMsInput.addEventListener('input', refreshDerivedValues);
+  preSpawnMsInput.addEventListener('input', persistFormValues);
   visibleBottomInput.addEventListener('input', refreshDerivedValues);
+  visibleBottomInput.addEventListener('input', persistFormValues);
+  playSpeedInput.addEventListener('input', persistFormValues);
   refreshDerivedValues();
 
   const setLoadError = (message: string): void => {
@@ -327,12 +353,14 @@ async function bootstrap(): Promise<void> {
     const base = Number.isFinite(current) ? current : 100;
     visibleBottomInput.value = String(clampVisibleBottomPercent(base + delta));
     refreshDerivedValues();
+    persistFormValues();
   };
 
   const adjustPlaySpeedPercent = (delta: number): void => {
     const current = Number(playSpeedInput.value);
     const base = Number.isFinite(current) ? current : 100;
     playSpeedInput.value = String(clampPlaySpeed(base + delta));
+    persistFormValues();
   };
 
   const stopLive = (): void => {
@@ -428,7 +456,10 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    const initialPath = pickInitialChartPath(chartOptions.map((option) => option.path));
+    const initialPath =
+      persisted.chartPath && chartOptions.some((option) => option.path === persisted.chartPath)
+        ? persisted.chartPath
+        : pickInitialChartPath(chartOptions.map((option) => option.path));
     if (!initialPath) {
       setLoadError('no chart could be selected');
       return;
@@ -443,6 +474,7 @@ async function bootstrap(): Promise<void> {
   }
 
   chartSelect.addEventListener('change', () => {
+    persistFormValues();
     void loadSelectedChart(chartSelect.value);
   });
 

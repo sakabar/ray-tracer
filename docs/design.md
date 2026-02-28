@@ -94,6 +94,10 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * play画面に譜面セレクタを配置し、`charts/**/*.json` を自動列挙する
 * 譜面セレクタは選択変更時に即時読込し、読込成功時のみ`Start`を有効化する
 * 初期譜面は `default.json` を優先し、未存在時はパス昇順先頭を採用する
+* Play設定(`chart`,`preSpawnMs`,`playSpeed`,`visibleBottomPercent`)は`localStorage`単一キーにJSON保存する
+* 保存タイミングは値変更時(`change`/`input`)とし、再読込時に復元する
+* 保存値が無い場合、オプション初期値は`preSpawnMs=800`,`playSpeed=100`,`visibleBottomPercent=100`を使う
+* 保存済み譜面パスが現行候補に無い場合、既存の初期譜面選択ルールへフォールバックする
 
 ## 9. テスト
 

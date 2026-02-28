@@ -173,6 +173,9 @@
 * `visibleMs = preSpawnMs * visibleBottomPercent / 100.0`
 * `greenValue = visibleMs / (1000.0 / 60.0) * 10`
 * `visibleMs` と `greenValue` は整数で表示する(四捨五入)
+* Play画面で`chart`,`preSpawnMs`,`playSpeed`,`visibleBottomPercent`を変更したら`localStorage`へ保存する
+* Play画面起動時の初期値は`localStorage`から復元する
+* `localStorage`に値がない場合は既定値`preSpawnMs=800`,`playSpeed=100`,`visibleBottomPercent=100`を使う
 
 ### 譜面データ仕様
 

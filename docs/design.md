@@ -104,6 +104,8 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * 左クリック: ノーツ追加
 * 右クリック: ノーツ削除
 * 左ドラッグ: ノーツ移動
+* キー入力 `qwertyuiopasdfghjkl; space enter` で対応ノーツテンプレートを選択
+* フォーム入力中(`input/textarea/select/contenteditable`)はキー選択を無効化
 * 移動先はノーツ色ごとに有効レーンを解決
   * white/red: lane 0..9
   * space: lane 10固定

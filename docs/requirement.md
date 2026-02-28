@@ -181,6 +181,8 @@
 * 編集画面は `editor.html` としてプレー画面から分離する
 * 初期譜面は空譜面(`schemaVersion=2`, `title=Untitled`, `bpm=120`)
 * ノーツパレットで22種(白10, 赤10, Space, Enter)を選択して配置する
+* エディット中に `qwertyuiopasdfghjkl; space enter` を押すと対応パレットを選択する
+* 文字入力欄(`input/textarea/select/contenteditable`)にフォーカス中はキー選択を無効化する
 * 左クリックで追加, 右クリックで削除, 左ドラッグで移動する
 * 縦スクロールはマウスホイールで行い(ホイール上回転で上方向へ移動), 小節ジャンプ入力を提供する
 * 履歴操作として `Undo/Redo` ボタンと `Ctrl+Z/Ctrl+Y` を提供する

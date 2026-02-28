@@ -4,6 +4,7 @@ import type { Chart, LaneId, MeasurePos, Note, NoteColor } from './domain/chart.
 import { loadChart, saveChart } from './infra/chart-repo.js';
 import { addNote, moveNoteById, removeNoteById } from './usecase/chart-editor.js';
 import { commitEditorHistory, createEditorHistory, redoEditorHistory, undoEditorHistory, type EditorHistory } from './usecase/editor-history.js';
+import { isTypingTarget, resolvePaletteTemplateIndexByKey } from './usecase/editor-keyboard.js';
 import { applyViewportScroll, computeViewportScrollStep } from './usecase/editor-scroll.js';
 import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createEditorScene } from './ui/pixi/editor-scene.js';
@@ -417,33 +418,47 @@ async function bootstrapEditor(): Promise<void> {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (!(event.ctrlKey || event.metaKey)) {
-      return;
-    }
-
     const key = event.key.toLowerCase();
-    if (key === 'z' && !event.shiftKey) {
-      event.preventDefault();
-      const next = undoEditorHistory(history);
-      if (next !== history) {
-        history = next;
-        syncInputs();
-        render();
-        setStatus('undo');
+    if (event.ctrlKey || event.metaKey) {
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        const next = undoEditorHistory(history);
+        if (next !== history) {
+          history = next;
+          syncInputs();
+          render();
+          setStatus('undo');
+        }
+        return;
+      }
+
+      if (key === 'y' || (key === 'z' && event.shiftKey)) {
+        event.preventDefault();
+        const next = redoEditorHistory(history);
+        if (next !== history) {
+          history = next;
+          syncInputs();
+          render();
+          setStatus('redo');
+        }
       }
       return;
     }
 
-    if (key === 'y' || (key === 'z' && event.shiftKey)) {
-      event.preventDefault();
-      const next = redoEditorHistory(history);
-      if (next !== history) {
-        history = next;
-        syncInputs();
-        render();
-        setStatus('redo');
-      }
+    if (isTypingTarget(event.target)) {
+      return;
     }
+
+    const index = resolvePaletteTemplateIndexByKey(event.key, templates);
+    if (index === null) {
+      return;
+    }
+
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+    }
+
+    setSelectedTemplate(templates[index]);
   });
 
   titleInput.addEventListener('change', () => {

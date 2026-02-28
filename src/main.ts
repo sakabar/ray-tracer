@@ -10,6 +10,7 @@ import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from '
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
+import { loadChart } from './infra/chart-repo.js';
 
 interface LiveContext {
   runtime: GameRuntime;
@@ -25,21 +26,13 @@ interface LiveContext {
   feedbackUntilMs: number;
 }
 
-function createSampleChart(): Chart {
-  const notes = [] as Chart['notes'];
-  let id = 0;
-  for (let measure = 0; measure < 8; measure += 1) {
-    notes.push({ id: `n${id++}`, laneId: 0, color: 'white', pos: { measure, tick: 0 } });
-    notes.push({ id: `n${id++}`, laneId: 5, color: 'red', pos: { measure, tick: 4 } });
-    notes.push({ id: `n${id++}`, laneId: 10, color: 'space', pos: { measure, tick: 8 } });
-    notes.push({ id: `n${id++}`, laneId: 11, color: 'enter', pos: { measure, tick: 12 } });
+async function loadDefaultChart(): Promise<Chart> {
+  const response = await fetch('/charts/default.json');
+  if (!response.ok) {
+    throw new Error(`Failed to load default chart: ${response.status}`);
   }
-  return {
-    schemaVersion: 2,
-    title: 'Sample Chart',
-    bpm: 120,
-    notes
-  };
+  const json = await response.text();
+  return loadChart(json);
 }
 
 function readOptionsFromForm(): LiveContext['options'] {
@@ -148,7 +141,7 @@ async function startGame(): Promise<LiveContext> {
   mountCanvas(scene.app.canvas);
 
   const options = readOptionsFromForm();
-  const runtime = new GameRuntime(createSampleChart(), options);
+  const runtime = new GameRuntime(await loadDefaultChart(), options);
   const startedAtMs = Date.now();
   runtime.start(startedAtMs);
 
@@ -218,75 +211,85 @@ async function bootstrap(): Promise<void> {
     throw new Error('Missing #start button');
   }
 
+  const status = document.getElementById('status');
+  if (!(status instanceof HTMLDivElement)) {
+    throw new Error('Missing #status');
+  }
+
   startButton.addEventListener('click', async () => {
     blurActiveElement(document);
 
-    if (live) {
-      if (keyHandler) {
-        window.removeEventListener('keydown', keyHandler);
-      }
-      if (tickerHandler) {
-        live.scene.app.ticker.remove(tickerHandler);
-      }
-      live.scene.app.destroy(true, { children: true });
-      live = null;
-    }
-
-    live = await startGame();
-
-    keyHandler = (event) => {
-      if (!live) {
-        return;
-      }
-
-      const now = Date.now();
-      const action = resolveLaneAction(event.key);
-      if (action) {
-        live.flashUntilByLane.set(action.laneId, now + 120);
-      }
-
-      const result = live.runtime.handleKey(event.key, now);
-      if (result.kind === 'abort') {
-        showFeedback(live, 'Aborted', now);
-        return;
-      }
-      if (result.kind !== 'input') {
-        return;
-      }
-
-      if (result.hits.length === 0) {
-        showFeedback(live, 'NoHit', now);
-        return;
-      }
-      showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
-    };
-    window.addEventListener('keydown', keyHandler);
-
-    tickerHandler = () => {
-      if (!live) {
-        return;
-      }
-      const now = Date.now();
-      live.runtime.update(now);
-      renderNotes(live, now);
-      renderFlashes(live, now);
-      setHud(live, now);
-      updateFeedback(live, now);
-
-      if (live.runtime.getState() === 'Result') {
-        const result = live.runtime.getResult();
-        if (result) {
-          live.scene.resultLayer.removeChildren();
-          const view = createResultView(result);
-          view.x = 12;
-          view.y = 72;
-          live.scene.resultLayer.addChild(view);
+    try {
+      if (live) {
+        if (keyHandler) {
+          window.removeEventListener('keydown', keyHandler);
         }
+        if (tickerHandler) {
+          live.scene.app.ticker.remove(tickerHandler);
+        }
+        live.scene.app.destroy(true, { children: true });
+        live = null;
       }
-    };
-    live.scene.app.ticker.add(tickerHandler);
 
-    (document.getElementById('status') as HTMLDivElement).textContent = 'playing';
+      live = await startGame();
+
+      keyHandler = (event) => {
+        if (!live) {
+          return;
+        }
+
+        const now = Date.now();
+        const action = resolveLaneAction(event.key);
+        if (action) {
+          live.flashUntilByLane.set(action.laneId, now + 120);
+        }
+
+        const result = live.runtime.handleKey(event.key, now);
+        if (result.kind === 'abort') {
+          showFeedback(live, 'Aborted', now);
+          return;
+        }
+        if (result.kind !== 'input') {
+          return;
+        }
+
+        if (result.hits.length === 0) {
+          showFeedback(live, 'NoHit', now);
+          return;
+        }
+        showFeedback(live, result.hits[0].judgement, now, result.hits[0].deltaMs);
+      };
+      window.addEventListener('keydown', keyHandler);
+
+      tickerHandler = () => {
+        if (!live) {
+          return;
+        }
+        const now = Date.now();
+        live.runtime.update(now);
+        renderNotes(live, now);
+        renderFlashes(live, now);
+        setHud(live, now);
+        updateFeedback(live, now);
+
+        if (live.runtime.getState() === 'Result') {
+          const result = live.runtime.getResult();
+          if (result) {
+            live.scene.resultLayer.removeChildren();
+            const view = createResultView(result);
+            view.x = 12;
+            view.y = 72;
+            live.scene.resultLayer.addChild(view);
+          }
+        }
+      };
+      live.scene.app.ticker.add(tickerHandler);
+
+      status.textContent = 'playing';
+    } catch (error) {
+      status.textContent = 'error';
+      console.error(error);
+    }
   });
 }
 

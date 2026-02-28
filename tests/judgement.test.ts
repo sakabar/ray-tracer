@@ -26,10 +26,14 @@ describe('judgeDelta', () => {
 });
 
 describe('isAutoMiss', () => {
-  test('uses configurable missWindowMs', () => {
-    expect(isAutoMiss(1140, 1000, 140)).toBe(false);
-    expect(isAutoMiss(1141, 1000, 140)).toBe(true);
-    expect(isAutoMiss(1180, 1000, 200)).toBe(false);
-    expect(isAutoMiss(1201, 1000, 200)).toBe(true);
+  test('uses default badMs when omitted', () => {
+    expect(isAutoMiss(1140, 1000)).toBe(false);
+    expect(isAutoMiss(1141, 1000)).toBe(true);
+  });
+
+  test('uses configurable window.badMs', () => {
+    const customWindow = { ...DEFAULT_JUDGEMENT_WINDOW, badMs: 200 };
+    expect(isAutoMiss(1180, 1000, customWindow)).toBe(false);
+    expect(isAutoMiss(1201, 1000, customWindow)).toBe(true);
   });
 });

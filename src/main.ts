@@ -22,7 +22,7 @@ import {
 interface LiveContext {
   runtime: GameRuntime;
   startedAtMs: number;
-  options: Required<Pick<PlayOptionsInput, 'noteSpeed' | 'playSpeed' | 'visibleBottomPercent' | 'missWindowMs'>>;
+  options: Required<Pick<PlayOptionsInput, 'noteSpeed' | 'playSpeed' | 'visibleBottomPercent'>>;
   scene: Awaited<ReturnType<typeof createGameScene>>;
   mask: Graphics;
   hud: Text;
@@ -37,13 +37,11 @@ function readOptionsFromForm(): LiveContext['options'] {
   const noteSpeed = Number((document.getElementById('noteSpeed') as HTMLInputElement).value);
   const playSpeed = Number((document.getElementById('playSpeed') as HTMLInputElement).value);
   const visibleBottomPercent = Number((document.getElementById('visibleBottomPercent') as HTMLInputElement).value);
-  const missWindowMs = Number((document.getElementById('missWindowMs') as HTMLInputElement).value);
 
   return {
     noteSpeed,
     playSpeed,
-    visibleBottomPercent,
-    missWindowMs
+    visibleBottomPercent
   };
 }
 

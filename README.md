@@ -29,7 +29,7 @@ npm run dev
 * 表示11列(`ASDF|GH|JKL;[Ent]`) + 内部12系統(`laneId 0..11`)のレーンモデル
 * 固定キー入力マップ(`asdfghjkl; qwertyuiop space enter`)
 * 英字キーの大文字入力(Shift付き)も受理
-* 判定5種(Perfect/Great/Good/Bad/Miss)とmissWindowMs可変
+* 判定5種(Perfect/Great/Good/Bad/Miss)とJudgementWindow.badMsによるMiss境界管理
 * 2秒lead-inつきの演奏開始
 * レーン単位判定の演奏セッション(同一入力で複数ノーツ消費可)
 * Esc中断を含むゲーム状態遷移

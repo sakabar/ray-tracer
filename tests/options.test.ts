@@ -7,8 +7,7 @@ describe('normalizePlayOptions', () => {
     expect(normalizePlayOptions({ noteSpeed: 0, playSpeed: 200.7, visibleBottomPercent: 999 })).toEqual({
       noteSpeed: 1,
       playSpeed: 200,
-      visibleBottomPercent: 100,
-      missWindowMs: 140
+      visibleBottomPercent: 100
     });
   });
 
@@ -16,12 +15,7 @@ describe('normalizePlayOptions', () => {
     expect(normalizePlayOptions({})).toEqual({
       noteSpeed: 50,
       playSpeed: 100,
-      visibleBottomPercent: 100,
-      missWindowMs: 140
+      visibleBottomPercent: 100
     });
-  });
-
-  test('supports configurable miss window', () => {
-    expect(normalizePlayOptions({ missWindowMs: 250 }).missWindowMs).toBe(250);
   });
 });

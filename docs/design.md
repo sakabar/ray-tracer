@@ -43,7 +43,7 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * 判定はms管理
 * lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
 * 判定窓: Perfect30/Great60/Good100/Bad140/Miss
-* `missWindowMs` は設定値(初期140)
+* Miss境界は `JudgementWindow.badMs` を使用する(初期140)
 
 ## 6. ゲーム状態
 

@@ -48,7 +48,6 @@ export interface PlayResult {
 export class PlaySession {
   private readonly chart: Chart;
   private readonly window: JudgementWindow;
-  private readonly missWindowMs: number;
   private readonly notes: RuntimeNote[];
 
   private perfect = 0;
@@ -68,7 +67,6 @@ export class PlaySession {
     this.chart = chart;
     this.window = window;
     const normalized = normalizePlayOptions(options);
-    this.missWindowMs = normalized.missWindowMs;
     this.playSpeed = normalized.playSpeed;
     this.noteSpeed = normalized.noteSpeed;
     this.visibleBottomPercent = normalized.visibleBottomPercent;
@@ -117,7 +115,7 @@ export class PlaySession {
       if (entry.consumed) {
         continue;
       }
-      if (isAutoMiss(nowMs, entry.scheduledTimeMs, this.missWindowMs)) {
+      if (isAutoMiss(nowMs, entry.scheduledTimeMs, this.window)) {
         entry.consumed = true;
         this.applyJudgement('Miss');
         misses.push({ noteId: entry.note.id, judgement: 'Miss', deltaMs: nowMs - entry.scheduledTimeMs });

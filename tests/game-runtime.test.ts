@@ -23,7 +23,7 @@ describe('GameRuntime', () => {
   });
 
   test('does not auto complete before lead-in end', () => {
-    const runtime = new GameRuntime(chart, { missWindowMs: 140 });
+    const runtime = new GameRuntime(chart);
     runtime.start(1000);
 
     runtime.update(2950);
@@ -32,7 +32,7 @@ describe('GameRuntime', () => {
   });
 
   test('auto completes when lead-in elapsed and notes are consumed', () => {
-    const runtime = new GameRuntime(chart, { missWindowMs: 140 });
+    const runtime = new GameRuntime(chart);
     runtime.start(1000);
 
     runtime.update(3200);

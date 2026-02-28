@@ -74,8 +74,8 @@
   * Great: ±60ms
   * Good: ±100ms
   * Bad: ±140ms
-  * Miss: `missWindowMs` 超過または未入力
-* `missWindowMs` 初期値は140msで、後から調整可能
+  * Miss: `badMs` 超過または未入力
+* Miss境界は `JudgementWindow.badMs` で管理する(初期値140ms)
 * 判定はレーンごとに独立して行う
 
 ### 初版実装方針
@@ -120,7 +120,7 @@
 
 ### Miss確定ルール
 
-* 各ノーツは `scheduledTime + missWindowMs` を過ぎた時点で自動Miss
+* 各ノーツは `scheduledTime + badMs` を過ぎた時点で自動Miss
 * 一度消費済みのノーツは再判定不可
 
 ### リザルト
@@ -172,7 +172,7 @@
 
 ### 受け入れ基準
 
-* 判定境界値(±30ms, ±60ms, ±100ms, ±140ms, `missWindowMs`)のテストを持つ
+* 判定境界値(±30ms, ±60ms, ±100ms, ±140ms, `badMs`)のテストを持つ
 * 固定キー `asdfghjkl; qwertyuiop space enter` と大文字入力のテストを持つ
 * `npm run lint` と `npm test` が成功すること
 

@@ -4,7 +4,7 @@
 
 **Goal:** doc/requirement.mdとdoc/design.mdに沿って、TypeScript+PixiJSのMVP実装とテスト基盤を完成させる。
 
-**Architecture:** ドメインロジックは純粋関数として`src/domain`と`src/usecase`に集約し、永続化は`src/infra`、状態遷移は`src/app`、PixiJS描画は`src/ui/pixi`へ分離する。判定はレーン単位で処理し、missWindowMsを設定値として注入可能にする。譜面はschemaVersion付きJSONで保存し、未対応versionは拒否する。
+**Architecture:** ドメインロジックは純粋関数として`src/domain`と`src/usecase`に集約し、永続化は`src/infra`、状態遷移は`src/app`、PixiJS描画は`src/ui/pixi`へ分離する。判定はレーン単位で処理し、Miss境界は`JudgementWindow.badMs`で扱う。譜面はschemaVersion付きJSONで保存し、未対応versionは拒否する。
 
 **Tech Stack:** Node.js, TypeScript, PixiJS, Vitest, ESLint
 

@@ -31,6 +31,10 @@ export function judgeDelta(deltaMs: number, window: JudgementWindow = DEFAULT_JU
   return 'Miss';
 }
 
-export function isAutoMiss(nowMs: number, scheduledTimeMs: number, missWindowMs: number): boolean {
-  return nowMs > scheduledTimeMs + missWindowMs;
+export function isAutoMiss(
+  nowMs: number,
+  scheduledTimeMs: number,
+  window: JudgementWindow = DEFAULT_JUDGEMENT_WINDOW
+): boolean {
+  return nowMs > scheduledTimeMs + window.badMs;
 }

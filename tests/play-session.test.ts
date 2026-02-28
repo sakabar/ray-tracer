@@ -67,10 +67,10 @@ describe('PlaySession', () => {
     const customWindow = { ...DEFAULT_JUDGEMENT_WINDOW, badMs: 200 };
     const session = new PlaySession(lateChart, {}, customWindow);
 
-    const noMiss = session.tick(2200);
+    const noMiss = session.tick(700);
     expect(noMiss).toHaveLength(0);
 
-    const misses = session.tick(2201);
+    const misses = session.tick(701);
     expect(misses.some((m) => m.judgement === 'Miss')).toBe(true);
   });
 });

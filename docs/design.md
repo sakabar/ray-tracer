@@ -42,6 +42,8 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 * 譜面は小節+tick管理
 * 判定はms管理
+* 小節進行速度は `bpm * (noteSpeed/100) * (playSpeed/100)` 小節/分で算出する
+* 基準は `BPM60, noteSpeed=100, playSpeed=100` で `60小節/分` とする
 * lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
 * 判定窓: Perfect30/Great60/Good100/Bad140/Miss
 * Miss境界は `JudgementWindow.badMs` を使用する(初期140)

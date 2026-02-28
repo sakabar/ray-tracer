@@ -33,6 +33,8 @@ interface LiveContext {
   feedbackUntilMs: number;
 }
 
+const NOTE_SCROLL_PX_PER_MS = 1.12;
+
 function readOptionsFromForm(): LiveContext['options'] {
   const noteSpeed = Number((document.getElementById('noteSpeed') as HTMLInputElement).value);
   const playSpeed = Number((document.getElementById('playSpeed') as HTMLInputElement).value);
@@ -72,13 +74,11 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
   const canvasHeight = ctx.scene.app.canvas.height;
   const judgeY = canvasHeight - 120;
 
-  const pxPerMs = 0.12 + ctx.options.noteSpeed * 0.01;
-
   for (const note of noteSnapshots) {
     if (note.consumed) {
       continue;
     }
-    const y = judgeY - (note.scheduledTimeMs - elapsed) * pxPerMs;
+    const y = judgeY - (note.scheduledTimeMs - elapsed) * NOTE_SCROLL_PX_PER_MS;
     if (y < -30 || y > canvasHeight + 30) {
       continue;
     }

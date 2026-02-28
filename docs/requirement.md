@@ -147,9 +147,11 @@
 ### オプション値の扱い
 
 * `noteSpeed`: `1..100`
+* `noteSpeed` の既定値は `100`
 * `playSpeed`: `1..200`(整数%)
 * `visibleBottomPercent`: `1..100`
 * 範囲外入力はクラッシュさせず補正して適用
+* ノーツの小節進行速度は `bpm * (noteSpeed/100) * (playSpeed/100)` 小節/分で算出する
 
 ### 譜面データ仕様
 

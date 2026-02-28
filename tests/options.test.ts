@@ -13,7 +13,7 @@ describe('normalizePlayOptions', () => {
 
   test('uses defaults', () => {
     expect(normalizePlayOptions({})).toEqual({
-      noteSpeed: 50,
+      noteSpeed: 100,
       playSpeed: 100,
       visibleBottomPercent: 100
     });

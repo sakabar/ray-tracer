@@ -15,7 +15,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 export function normalizePlayOptions(input: PlayOptionsInput): PlayOptions {
-  const noteSpeed = clamp(Math.round(input.noteSpeed ?? 50), 1, 100);
+  const noteSpeed = clamp(Math.round(input.noteSpeed ?? 100), 1, 100);
   const playSpeed = clamp(Math.round(input.playSpeed ?? 100), 1, 200);
   const visibleBottomPercent = clamp(Math.round(input.visibleBottomPercent ?? 100), 1, 100);
 

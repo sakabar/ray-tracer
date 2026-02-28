@@ -73,7 +73,7 @@ export class PlaySession {
 
     this.notes = chart.notes.map((note) => ({
       note,
-      scheduledTimeMs: measurePosToMs(note.pos, chart.bpm, this.playSpeed),
+      scheduledTimeMs: measurePosToMs(note.pos, chart.bpm, this.playSpeed, this.noteSpeed),
       consumed: false
     }));
   }

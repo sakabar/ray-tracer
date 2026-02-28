@@ -86,3 +86,33 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * `npm run lint` 成功
 * `npm test` 成功
 * `npm run build` 成功
+
+## 11. 譜面編集画面設計(追加)
+
+### 11.1 画面構成
+
+* プレー画面(`index.html`)と編集画面(`editor.html`)を分離
+* 編集画面エントリポイントは `src/editor-main.ts`
+* 描画は PixiJS(`editor-scene.ts`)を使用
+
+### 11.2 編集操作
+
+* 1/16グリッド上でノーツを編集
+* 左クリック: ノーツ追加
+* 右クリック: ノーツ削除
+* 左ドラッグ: ノーツ移動
+* 移動先はノーツ色ごとに有効レーンを解決
+  * white/red: lane 0..9
+  * space: lane 10固定
+  * enter: lane 11固定
+
+### 11.3 状態管理
+
+* `EditorHistory`(`past/present/future`)で履歴を管理
+* 編集確定時に `commitEditorHistory`
+* `undoEditorHistory` / `redoEditorHistory` をボタンとショートカットから利用
+
+### 11.4 保存/読込
+
+* 保存は既存 `saveChart` を利用し `schemaVersion=2` でダウンロード
+* 読込は `loadChart` を利用し, 不正データはエラー表示して反映しない

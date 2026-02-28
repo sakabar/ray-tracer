@@ -166,3 +166,13 @@
 * 判定境界値(±30ms, ±60ms, ±100ms, ±140ms, `missWindowMs`)のテストを持つ
 * 固定キー `asdfghjkl; qwertyuiop space enter` と大文字入力のテストを持つ
 * `npm run lint` と `npm test` が成功すること
+
+### 譜面編集画面MVP(実装)
+
+* 編集画面は `editor.html` としてプレー画面から分離する
+* 初期譜面は空譜面(`schemaVersion=2`, `title=Untitled`, `bpm=120`)
+* ノーツパレットで22種(白10, 赤10, Space, Enter)を選択して配置する
+* 左クリックで追加, 右クリックで削除, 左ドラッグで移動する
+* 縦スクロールはマウスホイールで行い, 小節ジャンプ入力を提供する
+* 履歴操作として `Undo/Redo` ボタンと `Ctrl+Z/Ctrl+Y` を提供する
+* 保存はJSONダウンロード, 読込はローカルJSONファイル選択で行う

@@ -4,6 +4,7 @@ import type { Chart, LaneId, MeasurePos, Note, NoteColor } from './domain/chart.
 import { loadChart, saveChart } from './infra/chart-repo.js';
 import { addNote, moveNoteById, removeNoteById } from './usecase/chart-editor.js';
 import { commitEditorHistory, createEditorHistory, redoEditorHistory, undoEditorHistory, type EditorHistory } from './usecase/editor-history.js';
+import { applyViewportScroll, computeViewportScrollStep } from './usecase/editor-scroll.js';
 import { createNoteGraphic } from './ui/pixi/note-renderer.js';
 import { createEditorScene } from './ui/pixi/editor-scene.js';
 import { getNoteBounds, hitTestNoteId, laneIdFromXForColor, measurePosFromY, type ViewportMetrics } from './ui/pixi/editor-hit-test.js';
@@ -377,9 +378,8 @@ async function bootstrapEditor(): Promise<void> {
     'wheel',
     (event) => {
       event.preventDefault();
-      const deltaTicks = Math.trunc(event.deltaY / 24);
-      const step = deltaTicks === 0 ? (event.deltaY >= 0 ? 1 : -1) : deltaTicks;
-      viewportStartTick = Math.max(0, viewportStartTick + step);
+      const step = computeViewportScrollStep(event.deltaY);
+      viewportStartTick = applyViewportScroll(viewportStartTick, step);
       render();
     },
     { passive: false }

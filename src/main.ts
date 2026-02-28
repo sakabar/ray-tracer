@@ -9,7 +9,7 @@ import { createResultView } from './ui/pixi/result-view.js';
 import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from './ui/pixi/feedback-layout.js';
 import type { PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
-import { computeScrollPxPerMs, measurePosToMs } from './usecase/timing.js';
+import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosToMs } from './usecase/timing.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
 import { barlineYFromElapsed, buildFourMeasureBarlines } from './ui/pixi/barline-timeline.js';
 import {
@@ -47,6 +47,14 @@ function readOptionsFromForm(): LiveContext['options'] {
     playSpeed,
     visibleBottomPercent
   };
+}
+
+function renderDerivedValues(target: HTMLElement): void {
+  const preSpawnMs = Number((document.getElementById('preSpawnMs') as HTMLInputElement).value);
+  const visibleBottomPercent = Number((document.getElementById('visibleBottomPercent') as HTMLInputElement).value);
+  const visibleMs = computeVisibleMs(preSpawnMs, visibleBottomPercent);
+  const greenValue = computeGreenValue(visibleMs);
+  target.innerHTML = `visibleMs: ${Math.round(visibleMs)}ms | <span class="green-value">greenValue: ${Math.round(greenValue)}</span>`;
 }
 
 function drawMask(mask: Graphics, width: number, height: number, visibleBottomPercent: number): void {
@@ -253,6 +261,29 @@ async function bootstrap(): Promise<void> {
   if (!(chartSelect instanceof HTMLSelectElement)) {
     throw new Error('Missing #chartSelect');
   }
+
+  const preSpawnMsInput = document.getElementById('preSpawnMs');
+  if (!(preSpawnMsInput instanceof HTMLInputElement)) {
+    throw new Error('Missing #preSpawnMs');
+  }
+
+  const visibleBottomInput = document.getElementById('visibleBottomPercent');
+  if (!(visibleBottomInput instanceof HTMLInputElement)) {
+    throw new Error('Missing #visibleBottomPercent');
+  }
+
+  const derivedValues = document.getElementById('derivedValues');
+  if (!(derivedValues instanceof HTMLSpanElement)) {
+    throw new Error('Missing #derivedValues');
+  }
+
+  const refreshDerivedValues = (): void => {
+    renderDerivedValues(derivedValues);
+  };
+
+  preSpawnMsInput.addEventListener('input', refreshDerivedValues);
+  visibleBottomInput.addEventListener('input', refreshDerivedValues);
+  refreshDerivedValues();
 
   const setLoadError = (message: string): void => {
     selectedChart = null;

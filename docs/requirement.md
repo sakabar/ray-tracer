@@ -160,6 +160,11 @@
 * `visibleBottomPercent=x` のとき, 表示開始は判定時刻の `preSpawnMs * (x/100)` ms前とする
 * `preSpawnMs` による表示リード時間は `playSpeed` 変更の影響を受けない
 * `visibleBottomPercent` が小さく判定線が見えない場合でも、そのまま処理する
+* Play画面のオプション表示は `preSpawnMs` 表記とする(`preSpawnMs(ms)` では表示しない)
+* Play画面のStartボタン左に `visibleMs` と `greenValue` を表示する
+* `visibleMs = preSpawnMs * visibleBottomPercent / 100.0`
+* `greenValue = visibleMs / (1000.0 / 60.0) * 10`
+* `visibleMs` と `greenValue` は整数で表示する(四捨五入)
 
 ### 譜面データ仕様
 

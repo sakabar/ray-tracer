@@ -39,15 +39,19 @@
       .link {
         color: #9bc2ff;
       }
+      .green-value {
+        color: #57d9a3;
+      }
     </style>
   </head>
   <body>
     <div class="panel">
       <a class="link" href="/editor.html">Editor</a>
       <label>chart <select id="chartSelect"></select></label>
-      <label>preSpawnMs(ms) <input id="preSpawnMs" type="number" min="100" max="10000" value="800" /></label>
+      <label>preSpawnMs <input id="preSpawnMs" type="number" min="100" max="10000" value="800" /></label>
       <label>playSpeed(%) <input id="playSpeed" type="number" min="1" max="200" value="100" /></label>
       <label>visibleBottom(%) <input id="visibleBottomPercent" type="number" min="1" max="100" value="100" /></label>
+      <span id="derivedValues">visibleMs: 800ms | <span class="green-value">greenValue: 480</span></span>
       <button id="start" type="button">Start</button>
       <div id="status">idle</div>
     </div>

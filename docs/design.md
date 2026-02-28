@@ -51,6 +51,11 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * `visibleBottomPercent=x` のとき, 表示開始は判定時刻の `preSpawnMs * (x/100)` ms前とする
 * `preSpawnMs` による表示リード時間は `playSpeed` 変更の影響を受けない
 * `visibleBottomPercent` が小さく判定線が見えない場合でも、そのまま処理する
+* Play画面の入力ラベルは `preSpawnMs` と表示する
+* Startボタン左に派生値 `visibleMs` と `greenValue` を表示する
+* `visibleMs = preSpawnMs * visibleBottomPercent / 100.0`
+* `greenValue = visibleMs / (1000.0 / 60.0) * 10`
+* 表示は四捨五入した整数値とする
 * lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
 * 判定窓: Perfect32/Great60/Good110/Bad160/Miss
 * Miss境界は `JudgementWindow.badMs` を使用する(初期160)

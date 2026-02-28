@@ -15,6 +15,14 @@ export function computeScrollPxPerMs(
   preSpawnMs: number,
   visibleBottomPercent: number
 ): number {
-  const visiblePreSpawnMs = preSpawnMs * (visibleBottomPercent / 100);
+  const visiblePreSpawnMs = computeVisibleMs(preSpawnMs, visibleBottomPercent);
   return judgeY / visiblePreSpawnMs;
+}
+
+export function computeVisibleMs(preSpawnMs: number, visibleBottomPercent: number): number {
+  return preSpawnMs * (visibleBottomPercent / 100);
+}
+
+export function computeGreenValue(visibleMs: number): number {
+  return (visibleMs * 600) / 1000;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { computeScrollPxPerMs, measurePosToMs } from '../src/usecase/timing.js';
+import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosToMs } from '../src/usecase/timing.js';
 import { barlineYFromElapsed } from '../src/ui/pixi/barline-timeline.js';
 
 describe('measurePosToMs', () => {
@@ -52,5 +52,17 @@ describe('computeScrollPxPerMs', () => {
 
     expect(slowSpawnY).toBe(0);
     expect(fastSpawnY).toBe(0);
+  });
+});
+
+describe('derived timing values', () => {
+  test('computes visibleMs from preSpawnMs and visibleBottomPercent', () => {
+    expect(computeVisibleMs(1000, 100)).toBe(1000);
+    expect(computeVisibleMs(800, 50)).toBe(400);
+  });
+
+  test('computes greenValue with required formula', () => {
+    expect(computeGreenValue(1000)).toBe(600);
+    expect(computeGreenValue(400)).toBe(240);
   });
 });

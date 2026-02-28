@@ -18,7 +18,7 @@ import {
   shouldSuppressGameplayInput,
   type PlayKeyboardPhase
 } from './usecase/play-keyboard.js';
-import { barlineYFromElapsed, buildFourMeasureBarlines } from './ui/pixi/barline-timeline.js';
+import { barlineYFromElapsed, buildMeasureBarlines } from './ui/pixi/barline-timeline.js';
 import {
   buildChartOptions,
   loadChartAssets,
@@ -203,7 +203,7 @@ async function startGame(chart: Chart): Promise<LiveContext> {
 
   const options = readOptionsFromForm();
   const maxMeasure = chart.notes.reduce((max, note) => Math.max(max, note.pos.measure), 0);
-  const barlineMeasures = buildFourMeasureBarlines(maxMeasure + 8);
+  const barlineMeasures = buildMeasureBarlines(maxMeasure + 8);
   const barlineScheduledTimesMs = barlineMeasures.map((measure) =>
     measurePosToMs({ measure, tick: 0 }, chart.bpm, options.playSpeed)
   );

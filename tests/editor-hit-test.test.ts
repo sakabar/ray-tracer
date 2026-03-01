@@ -6,15 +6,21 @@ import { hitTestNoteId, laneIdFromXForColor, measurePosFromY, type ViewportMetri
 const metrics: ViewportMetrics = {
   canvasWidth: 1280,
   canvasHeight: 720,
-  tickHeight: 10,
+  tickHeight: 40,
+  bottomPadding: 40,
   viewportStartTick: 0
 };
 
 describe('editor-hit-test', () => {
   test('maps y to measure/tick from bottom to top', () => {
-    expect(measurePosFromY(719, metrics)).toEqual({ measure: 0, tick: 0 });
-    expect(measurePosFromY(560, metrics)).toEqual({ measure: 0, tick: 15 });
-    expect(measurePosFromY(559, metrics)).toEqual({ measure: 1, tick: 0 });
+    expect(measurePosFromY(679, metrics)).toEqual({ measure: 0, tick: 0 });
+    expect(measurePosFromY(79, metrics)).toEqual({ measure: 0, tick: 15 });
+    expect(measurePosFromY(39, metrics)).toEqual({ measure: 1, tick: 0 });
+  });
+
+  test('returns null in bottom padding area', () => {
+    expect(measurePosFromY(719, metrics)).toBeNull();
+    expect(measurePosFromY(680, metrics)).toBeNull();
   });
 
   test('maps x to lane depending on color', () => {
@@ -31,7 +37,7 @@ describe('editor-hit-test', () => {
       { id: 'a', laneId: 0, color: 'white', pos: { measure: 0, tick: 1 } },
       { id: 'b', laneId: 0, color: 'red', pos: { measure: 0, tick: 1 } }
     ];
-    const hit = hitTestNoteId(notes, 360, 705, metrics);
+    const hit = hitTestNoteId(notes, 360, 620, metrics);
     expect(hit).toBe('b');
   });
 

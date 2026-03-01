@@ -5,6 +5,7 @@ export interface ViewportMetrics {
   canvasWidth: number;
   canvasHeight: number;
   tickHeight: number;
+  bottomPadding: number;
   viewportStartTick: number;
 }
 
@@ -40,7 +41,11 @@ export function measurePosFromY(y: number, metrics: ViewportMetrics): MeasurePos
   if (y < 0 || y >= metrics.canvasHeight) {
     return null;
   }
-  const tickOffset = Math.floor((metrics.canvasHeight - 1 - y) / metrics.tickHeight);
+  const gridBottomY = metrics.canvasHeight - metrics.bottomPadding - 1;
+  if (y > gridBottomY) {
+    return null;
+  }
+  const tickOffset = Math.floor((gridBottomY - y) / metrics.tickHeight);
   const absoluteTick = metrics.viewportStartTick + tickOffset;
   if (absoluteTick < 0) {
     return null;
@@ -53,11 +58,12 @@ export function measurePosFromY(y: number, metrics: ViewportMetrics): MeasurePos
 
 export function getNoteBounds(note: Note, metrics: ViewportMetrics): NoteBounds {
   const startTick = note.pos.measure * 16 + note.pos.tick;
-  const startY = metrics.canvasHeight - (startTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
+  const gridBottomY = metrics.canvasHeight - metrics.bottomPadding;
+  const startY = gridBottomY - (startTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
   const laneRect = getLaneRect(note.laneId, metrics.canvasWidth);
   if (note.kind === 'hold') {
     const endTick = note.endPos.measure * 16 + note.endPos.tick;
-    const endY = metrics.canvasHeight - (endTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
+    const endY = gridBottomY - (endTick - metrics.viewportStartTick + 1) * metrics.tickHeight + 1;
     const top = Math.min(startY, endY);
     const height = Math.max(6, Math.abs(startY - endY) + (metrics.tickHeight - 2));
     return {

@@ -31,7 +31,8 @@ interface DragState {
   targetPos: MeasurePos | null;
 }
 
-const TICK_HEIGHT = 10;
+const TICK_HEIGHT = 40;
+const EDITOR_BOTTOM_PADDING = 40;
 const CANVAS_WIDTH = 1280;
 const CANVAS_HEIGHT = 720;
 
@@ -139,9 +140,9 @@ function drawGrid(scene: Awaited<ReturnType<typeof createEditorScene>>, viewport
     g.stroke({ width: 3, color: 0x6d7f9e, alpha: 0.95 });
   }
 
-  const visibleTickCount = Math.ceil(CANVAS_HEIGHT / TICK_HEIGHT) + 1;
+  const visibleTickCount = Math.ceil((CANVAS_HEIGHT - EDITOR_BOTTOM_PADDING) / TICK_HEIGHT) + 1;
   for (let row = 0; row < visibleTickCount; row += 1) {
-    const y = CANVAS_HEIGHT - row * TICK_HEIGHT;
+    const y = CANVAS_HEIGHT - EDITOR_BOTTOM_PADDING - row * TICK_HEIGHT;
     const absoluteTick = viewportStartTick + row;
     const isMeasure = absoluteTick % 16 === 0;
 
@@ -158,7 +159,7 @@ function drawGrid(scene: Awaited<ReturnType<typeof createEditorScene>>, viewport
 function renderMeasureLabels(scene: Awaited<ReturnType<typeof createEditorScene>>, viewportStartTick: number): void {
   scene.overlayLayer.removeChildren();
 
-  const visibleTickCount = Math.ceil(CANVAS_HEIGHT / TICK_HEIGHT) + 1;
+  const visibleTickCount = Math.ceil((CANVAS_HEIGHT - EDITOR_BOTTOM_PADDING) / TICK_HEIGHT) + 1;
   for (let row = 0; row < visibleTickCount; row += 1) {
     const absoluteTick = viewportStartTick + row;
     if (absoluteTick % 16 !== 0) {
@@ -173,7 +174,7 @@ function renderMeasureLabels(scene: Awaited<ReturnType<typeof createEditorScene>
       }
     });
     label.x = 6;
-    label.y = CANVAS_HEIGHT - (row + 1) * TICK_HEIGHT + 2;
+    label.y = CANVAS_HEIGHT - EDITOR_BOTTOM_PADDING - (row + 1) * TICK_HEIGHT + 2;
     scene.overlayLayer.addChild(label);
   }
 }
@@ -247,6 +248,7 @@ async function bootstrapEditor(): Promise<void> {
     canvasWidth: CANVAS_WIDTH,
     canvasHeight: CANVAS_HEIGHT,
     tickHeight: TICK_HEIGHT,
+    bottomPadding: EDITOR_BOTTOM_PADDING,
     viewportStartTick
   });
 

@@ -78,7 +78,7 @@ describe('PlaySession hold notes', () => {
     expect(downHits).toHaveLength(1);
     expect(downHits[0]?.judgement).toBe('Perfect');
 
-    const upHits = session.handleKeyUp({ laneId: 0, colorIntent: 'white' }, 125);
+    const upHits = session.handleKeyUp({ laneId: 0, colorIntent: 'white' }, 500);
     expect(upHits).toHaveLength(1);
     expect(upHits[0]?.judgement).toBe('Perfect');
 

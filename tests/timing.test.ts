@@ -4,21 +4,21 @@ import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosTo
 import { barlineYFromElapsed } from '../src/ui/pixi/barline-timeline.js';
 
 describe('measurePosToMs', () => {
-  test('maps one measure to 1000ms when bpm60 playSpeed100', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(1000);
+  test('maps one measure to 4000ms when bpm60 playSpeed100 in 4/4', () => {
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(4000);
   });
 
   test('is unaffected by preSpawnMs semantics and depends on bpm and playSpeed only', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(1000);
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 100)).toBe(4000);
   });
 
-  test('speeds to 500ms per measure when playSpeed200', () => {
-    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 200)).toBe(500);
+  test('speeds to 2000ms per measure when playSpeed200', () => {
+    expect(measurePosToMs({ measure: 1, tick: 0 }, 60, 200)).toBe(2000);
   });
 
   test('uses 1/16 measure resolution for ticks', () => {
-    expect(measurePosToMs({ measure: 0, tick: 8 }, 60, 100)).toBe(500);
-    expect(measurePosToMs({ measure: 0, tick: 1 }, 60, 100)).toBeCloseTo(62.5, 5);
+    expect(measurePosToMs({ measure: 0, tick: 8 }, 60, 100)).toBe(2000);
+    expect(measurePosToMs({ measure: 0, tick: 1 }, 60, 100)).toBeCloseTo(250, 5);
   });
 });
 

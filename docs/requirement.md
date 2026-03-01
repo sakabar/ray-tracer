@@ -169,7 +169,10 @@
 * `playSpeed`: `1..200`(整数%)
 * `visibleBottomPercent`: `1..100`
 * 範囲外入力はクラッシュさせず補正して適用
-* 判定時刻に使う小節進行速度は `bpm * (playSpeed/100)` 小節/分で算出する
+* `bpm` は拍/分(beat per minute)として扱う(4/4前提)
+* 判定時刻に使う小節進行速度は `bpm/4 * (playSpeed/100)` 小節/分で算出する
+* 小節時間は `measureMs = 240000 / (bpm * (playSpeed/100))` で算出する
+* 旧BPM定義との互換変換は行わない(完全切替)
 * `playSpeed` は譜面時間軸専用のオプションとし, 判定時刻および小節線時刻の算出にのみ適用する
 * `preSpawnMs` は描画開始タイミング専用とする
 * `visibleBottomPercent=100` のとき, ノーツは判定時刻の `preSpawnMs` ms前から表示される

@@ -50,8 +50,11 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 
 * 譜面は小節+tick管理
 * 判定はms管理
-* 判定時刻に使う小節進行速度は `bpm * (playSpeed/100)` 小節/分で算出する
-* 基準は `BPM60, playSpeed=100` で `60小節/分` とする
+* `bpm` は拍/分(beat per minute)として扱う(4/4前提)
+* 判定時刻に使う小節進行速度は `bpm/4 * (playSpeed/100)` 小節/分で算出する
+* 基準は `BPM60, playSpeed=100` で `15小節/分(1小節4秒)` とする
+* 小節時間は `measureMs = 240000 / (bpm * (playSpeed/100))` で算出する
+* 旧BPM定義との互換変換は行わない(完全切替)
 * `playSpeed` は譜面時間軸専用のオプションとし, 判定時刻および小節線時刻の算出にのみ適用する
 * `preSpawnMs` は描画開始タイミング専用とする
 * `visibleBottomPercent=100` のとき, ノーツは判定時刻の `preSpawnMs` ms前から表示される

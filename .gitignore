@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+
+idea.md
+charts
+.DS_Store

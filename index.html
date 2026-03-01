@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rhythm MVP</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0b0f1a;
+        color: #f5f5f5;
+        font-family: monospace;
+      }
+      .panel {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px;
+        align-items: center;
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      #game {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      canvas {
+        max-width: 100%;
+        height: auto;
+        border-top: 1px solid #263148;
+      }
+      #status {
+        margin-left: auto;
+      }
+      .link {
+        color: #9bc2ff;
+      }
+      .green-value {
+        color: #57d9a3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <a class="link" href="/editor.html">Editor</a>
+      <label>chart <select id="chartSelect"></select></label>
+      <label>preSpawnMs <input id="preSpawnMs" type="number" min="100" max="10000" value="800" /></label>
+      <label>playSpeed(%) <input id="playSpeed" type="number" min="1" max="200" value="100" /></label>
+      <label>visibleBottom(%) <input id="visibleBottomPercent" type="number" min="1" max="100" value="100" /></label>
+      <span id="derivedValues">visibleMs: 800ms | <span class="green-value">greenValue: 480</span></span>
+      <button id="start" type="button">Start</button>
+      <div id="status">idle</div>
+    </div>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 2,
+  "title": "Sample Chart",
+  "bpm": 120,
+  "notes": [
+    {
+      "id": "n0",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 0,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n1",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 0,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n2",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 0,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n3",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 0,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n4",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 1,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n5",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 1,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n6",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 1,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n7",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 1,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n8",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 2,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n9",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 2,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n10",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 2,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n11",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 2,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n12",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 3,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n13",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 3,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n14",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 3,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n15",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 3,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n16",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 4,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n17",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 4,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n18",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 4,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n19",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 4,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n20",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 5,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n21",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 5,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n22",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 5,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n23",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 5,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n24",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 6,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n25",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 6,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n26",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 6,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n27",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 6,
+        "tick": 12
+      }
+    },
+    {
+      "id": "n28",
+      "laneId": 0,
+      "color": "white",
+      "pos": {
+        "measure": 7,
+        "tick": 0
+      }
+    },
+    {
+      "id": "n29",
+      "laneId": 5,
+      "color": "red",
+      "pos": {
+        "measure": 7,
+        "tick": 4
+      }
+    },
+    {
+      "id": "n30",
+      "laneId": 10,
+      "color": "space",
+      "pos": {
+        "measure": 7,
+        "tick": 8
+      }
+    },
+    {
+      "id": "n31",
+      "laneId": 11,
+      "color": "enter",
+      "pos": {
+        "measure": 7,
+        "tick": 12
+      }
+    }
+  ]
+}

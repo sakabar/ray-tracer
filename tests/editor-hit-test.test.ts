@@ -18,8 +18,11 @@ describe('editor-hit-test', () => {
   });
 
   test('maps x to lane depending on color', () => {
-    expect(laneIdFromXForColor(1270, metrics.canvasWidth, 'white')).toBeNull();
-    expect(laneIdFromXForColor(1270, metrics.canvasWidth, 'enter')).toBe(11);
+    expect(laneIdFromXForColor(339, metrics.canvasWidth, 'white')).toBeNull();
+    expect(laneIdFromXForColor(340, metrics.canvasWidth, 'white')).toBe(0);
+    expect(laneIdFromXForColor(839, metrics.canvasWidth, 'white')).toBe(9);
+    expect(laneIdFromXForColor(840, metrics.canvasWidth, 'white')).toBeNull();
+    expect(laneIdFromXForColor(100, metrics.canvasWidth, 'enter')).toBe(11);
     expect(laneIdFromXForColor(500, metrics.canvasWidth, 'space')).toBe(10);
   });
 
@@ -28,7 +31,7 @@ describe('editor-hit-test', () => {
       { id: 'a', laneId: 0, color: 'white', pos: { measure: 0, tick: 1 } },
       { id: 'b', laneId: 0, color: 'red', pos: { measure: 0, tick: 1 } }
     ];
-    const hit = hitTestNoteId(notes, 20, 705, metrics);
+    const hit = hitTestNoteId(notes, 360, 705, metrics);
     expect(hit).toBe('b');
   });
 

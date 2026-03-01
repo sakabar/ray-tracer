@@ -17,6 +17,8 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 ### 2.2 描画ジオメトリ
 
 * `laneId 0..9` は同名キー列へ1:1で描画
+* 通常レーン幅は各`50px`, Enterレーン幅は`100px`, 合計レーン帯は`600px`固定
+* レーン帯はcanvas内で中央寄せ配置とする
 * `laneId 10(space)` は `G/H` の2列幅に重ねて描画
 * `laneId 11(enter)` は右端1列に描画
 * Editor/Playともに `Q | WER | TY | UIO | P` 境界(列インデックス `1,4,6,9`)を通常境界の約3倍太さで描画する
@@ -108,7 +110,7 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 ## 9. テスト
 
 * `input-map`: 新マップと大文字入力
-* `lane-layout`: 11列, Space2幅, Enter右端
+* `lane-layout`: 通常50px x 10 + Enter100px = 600px, Space2幅, 中央寄せ
 * `chart-repo`: v3保存/v1,v2移行
 * `game-runtime`: lead-in中は未完了, 経過後は完了
 * `play-session`: hold始点/終点判定, 途中離しmiss, holdのmaxCombo/maxScore集計

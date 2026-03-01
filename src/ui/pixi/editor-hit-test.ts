@@ -1,5 +1,5 @@
 import type { LaneId, MeasurePos, Note, NoteColor } from '../../domain/chart.js';
-import { getLaneRect, LANE_COLUMN_COUNT } from './lane-layout.js';
+import { BASE_LANE_WIDTH_PX, getColumnBoundaryX, getLaneRect } from './lane-layout.js';
 
 export interface ViewportMetrics {
   canvasWidth: number;
@@ -16,13 +16,6 @@ export interface NoteBounds {
   height: number;
 }
 
-function toDisplayColumn(column: number): LaneId {
-  if (column >= 0 && column <= 9) {
-    return column as LaneId;
-  }
-  return 11;
-}
-
 export function laneIdFromXForColor(x: number, canvasWidth: number, color: NoteColor): LaneId | null {
   if (x < 0 || x >= canvasWidth) {
     return null;
@@ -34,12 +27,13 @@ export function laneIdFromXForColor(x: number, canvasWidth: number, color: NoteC
     return 11;
   }
 
-  const column = Math.floor((x / canvasWidth) * LANE_COLUMN_COUNT);
-  const laneId = toDisplayColumn(column);
-  if (laneId > 9) {
+  const left = getColumnBoundaryX(0, canvasWidth);
+  const right = getColumnBoundaryX(10, canvasWidth);
+  if (x < left || x >= right) {
     return null;
   }
-  return laneId;
+  const lane = Math.floor((x - left) / BASE_LANE_WIDTH_PX);
+  return lane as LaneId;
 }
 
 export function measurePosFromY(y: number, metrics: ViewportMetrics): MeasurePos | null {

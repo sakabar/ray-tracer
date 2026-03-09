@@ -66,6 +66,7 @@ TypeScript(Node.js)+PixiJSで、要件準拠の音楽ゲームMVPを実装する
 * `visibleMs = preSpawnMs * visibleBottomPercent / 100.0`
 * `greenValue = visibleMs / (1000.0 / 60.0) * 10`
 * 表示は四捨五入した整数値とする
+* Play画面の縦レーン寸法は、ノーツ流入上端から判定線まで `530px`、判定線から下端まで `120px` とする
 * lead-inを2秒固定で追加し、実判定時刻は `elapsed - 2000ms`
 * 判定窓: Perfect32/Great60/Good110/Bad160/Miss
 * Miss境界は `JudgementWindow.badMs` を使用する(初期160)

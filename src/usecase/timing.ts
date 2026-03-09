@@ -11,12 +11,12 @@ export function measurePosToMs(pos: MeasurePos, bpm: number, playSpeedPercent: n
 }
 
 export function computeScrollPxPerMs(
-  judgeY: number,
+  travelHeightPx: number,
   preSpawnMs: number,
   visibleBottomPercent: number
 ): number {
   const visiblePreSpawnMs = computeVisibleMs(preSpawnMs, visibleBottomPercent);
-  return judgeY / visiblePreSpawnMs;
+  return travelHeightPx / visiblePreSpawnMs;
 }
 
 export function computeVisibleMs(preSpawnMs: number, visibleBottomPercent: number): number {

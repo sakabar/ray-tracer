@@ -10,6 +10,7 @@ import { FEEDBACK_OFFSET_Y, FIXED_FEEDBACK_POSITION, formatTimingOffset } from '
 import { normalizePlayOptions, type PlayOptionsInput } from './usecase/options.js';
 import { getLaneRect } from './ui/pixi/lane-layout.js';
 import { computeGreenValue, computeScrollPxPerMs, computeVisibleMs, measurePosToMs } from './usecase/timing.js';
+import { getPlayfieldLayout } from './ui/pixi/playfield-layout.js';
 import { blurActiveElement } from './ui/blur-active-element.js';
 import {
   clampPlaySpeed,
@@ -66,7 +67,8 @@ function renderDerivedValues(target: HTMLElement): void {
 }
 
 function drawMask(mask: Graphics, width: number, height: number, visibleBottomPercent: number): void {
-  const visibleHeight = Math.floor(height * (visibleBottomPercent / 100));
+  const layout = getPlayfieldLayout(height);
+  const visibleHeight = Math.floor(layout.laneHeight * (visibleBottomPercent / 100));
   const y = height - visibleHeight;
   mask.clear();
   mask.rect(0, y, width, visibleHeight);
@@ -90,8 +92,12 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
   const noteSnapshots = ctx.runtime.getSession().getNotesSnapshot();
   const canvasWidth = ctx.scene.app.canvas.width;
   const canvasHeight = ctx.scene.app.canvas.height;
-  const judgeY = canvasHeight - 120;
-  const scrollPxPerMs = computeScrollPxPerMs(judgeY, ctx.options.preSpawnMs, ctx.options.visibleBottomPercent);
+  const layout = getPlayfieldLayout(canvasHeight);
+  const scrollPxPerMs = computeScrollPxPerMs(
+    layout.laneTravelHeight,
+    ctx.options.preSpawnMs,
+    ctx.options.visibleBottomPercent
+  );
   const failedHoldAlpha = 0.4;
 
   for (const note of noteSnapshots) {
@@ -104,8 +110,8 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
 
     const rect = getLaneRect(note.laneId, canvasWidth);
     if (note.kind === 'tap') {
-      const y = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
-      if (y < -30 || y > canvasHeight + 30) {
+      const y = layout.judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
+      if (y < layout.topY - 30 || y > canvasHeight + 30) {
         continue;
       }
       noteLayer.addChild(createNoteGraphic(note.color, rect.x + 4, y, rect.width - 8, 14));
@@ -115,11 +121,11 @@ function renderNotes(ctx: LiveContext, nowMs: number): void {
     if (note.endScheduledTimeMs === undefined) {
       continue;
     }
-    const startY = judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
-    const endY = judgeY - (note.endScheduledTimeMs - elapsed) * scrollPxPerMs;
+    const startY = layout.judgeY - (note.scheduledTimeMs - elapsed) * scrollPxPerMs;
+    const endY = layout.judgeY - (note.endScheduledTimeMs - elapsed) * scrollPxPerMs;
     const minY = Math.min(startY, endY);
     const maxY = Math.max(startY, endY);
-    if (maxY < -30 || minY > canvasHeight + 30) {
+    if (maxY < layout.topY - 30 || minY > canvasHeight + 30) {
       continue;
     }
 
@@ -138,12 +144,16 @@ function renderBarlines(ctx: LiveContext, nowMs: number): void {
   const elapsed = nowMs - ctx.startedAtMs - 2000;
   const canvasWidth = ctx.scene.app.canvas.width;
   const canvasHeight = ctx.scene.app.canvas.height;
-  const judgeY = canvasHeight - 120;
-  const scrollPxPerMs = computeScrollPxPerMs(judgeY, ctx.options.preSpawnMs, ctx.options.visibleBottomPercent);
+  const layout = getPlayfieldLayout(canvasHeight);
+  const scrollPxPerMs = computeScrollPxPerMs(
+    layout.laneTravelHeight,
+    ctx.options.preSpawnMs,
+    ctx.options.visibleBottomPercent
+  );
 
   for (const scheduledTimeMs of ctx.barlineScheduledTimesMs) {
-    const y = barlineYFromElapsed(scheduledTimeMs, elapsed, judgeY, scrollPxPerMs);
-    if (y < -12 || y > canvasHeight + 12) {
+    const y = barlineYFromElapsed(scheduledTimeMs, elapsed, layout.judgeY, scrollPxPerMs);
+    if (y < layout.topY - 12 || y > canvasHeight + 12) {
       continue;
     }
     layer.moveTo(0, y);
@@ -157,13 +167,14 @@ function renderFlashes(ctx: LiveContext, nowMs: number): void {
   layer.clear();
   const width = ctx.scene.app.canvas.width;
   const height = ctx.scene.app.canvas.height;
+  const layout = getPlayfieldLayout(height);
 
   for (const [laneId, until] of ctx.flashUntilByLane.entries()) {
     if (until < nowMs) {
       continue;
     }
     const rect = getLaneRect(laneId, width);
-    layer.rect(rect.x, 0, rect.width, height);
+    layer.rect(rect.x, layout.topY, rect.width, layout.laneHeight);
     layer.fill({ color: 0xffffff, alpha: 0.13 });
   }
 }
